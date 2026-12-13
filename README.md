@@ -101,8 +101,8 @@ npm run build:desktop-all
 `electron-builder` собирает три формата для Linux x64:
 
 - `dist-linux/Nothing-<версия>-x64.tar.gz` — переносимый архив;
-- `dist-linux/Nothing-<версия>-x64.deb` — пакет для Debian/Ubuntu;
-- `dist-linux/Nothing-<версия>-x64.AppImage` — один исполняемый файл без установки.
+- `dist-linux/Nothing-<версия>-amd64.deb` — пакет для Debian/Ubuntu;
+- `dist-linux/Nothing-<версия>-x86_64.AppImage` — один исполняемый файл без установки.
 
 Портативная версия запускается так:
 
@@ -112,7 +112,7 @@ cd Nothing-1.2.0-x64
 ./nothing-music
 ```
 
-Для AppImage выдайте право на запуск: `chmod +x Nothing-1.2.0-x64.AppImage && ./Nothing-1.2.0-x64.AppImage`. Пакет `.deb` ставится через `sudo apt install ./Nothing-1.2.0-x64.deb`.
+Для AppImage выдайте право на запуск: `chmod +x Nothing-1.2.0-x86_64.AppImage && ./Nothing-1.2.0-x86_64.AppImage`. Пакет `.deb` ставится через `sudo apt install ./Nothing-1.2.0-amd64.deb`.
 
 Если Electron сообщает об ошибке sandbox, запустите `./nothing-music --no-sandbox` или выдайте права helper-бинарнику:
 
