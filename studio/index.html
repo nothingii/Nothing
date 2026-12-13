@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#08080a">
+  <title>Nothing Mod Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="studio">
+    <header class="titlebar">
+      <div class="titlebar__left">
+        <div class="window-dots" aria-hidden="true">
+          <button class="dot dot--close" data-win="close" tabindex="-1"></button>
+          <button class="dot dot--min" data-win="min" tabindex="-1"></button>
+          <button class="dot dot--max" data-win="max" tabindex="-1"></button>
+        </div>
+        <div class="titlebar__brand">
+          <img src="assets/nothing-mark.svg" alt="" width="15" height="15">
+          <span class="brand-name">nothing</span><span class="brand-dot">.</span>
+          <span class="brand-sep">/</span><span class="brand-app">mod studio</span>
+        </div>
+        <span class="titlebar__ver">v1.0.0</span>
+      </div>
+      <div class="titlebar__drag"></div>
+      <div class="titlebar__right">
+        <span class="save-state" id="saveState"><i></i><span data-save-label>Локальный проект</span></span>
+        <a class="titlebar__link" href="https://nothingii.github.io/Nothing/#studio" target="_blank" rel="noopener">о студии</a>
+        <button class="win-btn" data-win="min" aria-label="Свернуть">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+        <button class="win-btn" data-win="max" aria-label="Развернуть">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="win-btn win-btn--close" data-win="close" aria-label="Закрыть">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="m3 3 6 6M9 3 3 9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="studio-main">
+      <aside class="panel palette-panel" aria-label="Библиотека блоков">
+        <div class="panel__head">
+          <div>
+            <span class="panel__kicker">Библиотека</span>
+            <h2 class="panel__title">Блоки</h2>
+          </div>
+          <span class="panel__badge" id="paletteCount">12</span>
+        </div>
+        <div class="palette-tabs" id="paletteTabs" role="tablist" aria-label="Категории блоков">
+          <button class="palette-tab is-active" data-category="all" role="tab" aria-selected="true">Все</button>
+          <button class="palette-tab" data-category="theme" role="tab" aria-selected="false">Тема</button>
+          <button class="palette-tab" data-category="surface" role="tab" aria-selected="false">Стиль</button>
+          <button class="palette-tab" data-category="effect" role="tab" aria-selected="false">Эффекты</button>
+          <button class="palette-tab" data-category="type" role="tab" aria-selected="false">Текст</button>
+          <button class="palette-tab" data-category="feature" role="tab" aria-selected="false">Функции</button>
+          <button class="palette-tab" data-category="advanced" role="tab" aria-selected="false">Своё</button>
+        </div>
+        <div class="palette-scroll" id="palette"></div>
+        <div class="presets-block">
+          <div class="palette-section__label"><span>Пресеты</span><i></i></div>
+          <div class="presets" id="presets"></div>
+          <p class="palette-tip">Перетащите блок в рабочую область или нажмите на него.</p>
+        </div>
+      </aside>
+
+      <section class="canvas-panel" aria-label="Рабочая область мода">
+        <div class="canvas-toolbar">
+          <div class="project-heading">
+            <span class="project-kicker">Проект</span>
+            <input class="project-name" id="projectName" value="My Nothing Mod" maxlength="80" spellcheck="false" aria-label="Название проекта">
+          </div>
+          <div class="canvas-actions">
+            <button class="icon-btn" id="undoBtn" title="Отменить (Ctrl+Z)" aria-label="Отменить">↶</button>
+            <button class="icon-btn" id="redoBtn" title="Повторить (Ctrl+Shift+Z)" aria-label="Повторить">↷</button>
+            <span class="toolbar-sep"></span>
+            <button class="btn btn--ghost btn--sm" id="importBtn">Импорт</button>
+            <button class="btn btn--sm btn--primary" id="exportBtn">
+              <span class="btn-dot"></span> Экспорт .vmod
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-meta">
+          <span><b id="blockCount">0</b> блоков</span>
+          <span class="meta-sep"></span>
+          <span id="modTypeLabel">тема</span>
+          <span class="meta-sep"></span>
+          <span>ожидает установки в Nothing</span>
+          <span class="canvas-meta__right" id="cssSize">0 КБ CSS</span>
+        </div>
+
+        <div class="canvas-scroll" id="canvasScroll">
+          <div class="workspace" id="workspace" tabindex="-1"></div>
+          <button class="add-block-row" id="addBlockBtn">
+            <span class="add-block-row__plus">+</span>
+            <span><b>Добавить блок</b><small>Откройте библиотеку слева</small></span>
+          </button>
+          <div class="canvas-footnote">
+            <span class="canvas-footnote__dot"></span>
+            JavaScript из модов не выполняется. Экспорт — безопасный JSON с CSS.
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel preview-panel" aria-label="Превью и параметры">
+        <div class="preview-head">
+          <div>
+            <span class="panel__kicker">Живое превью</span>
+            <h2 class="panel__title">Nothing OS</h2>
+          </div>
+          <span class="preview-chip"><i></i> live</span>
+        </div>
+        <div class="preview-shell">
+          <div class="preview-chrome">
+            <span class="preview-dots"><i></i><i></i><i></i></span>
+            <span class="preview-url" id="previewUrl">nothing://preview</span>
+            <span class="preview-badge">1280×800</span>
+          </div>
+          <iframe id="previewFrame" class="preview-frame" title="Превью мода" sandbox="allow-same-origin"></iframe>
+        </div>
+
+        <div class="project-panel">
+          <div class="project-panel__head">
+            <span>Метаданные</span>
+            <button class="text-btn" id="resetProjectBtn">Сбросить</button>
+          </div>
+          <div class="field-grid">
+            <label class="field"><span>ID мода</span><input id="modId" value="my-nothing-mod" maxlength="64" spellcheck="false"></label>
+            <label class="field"><span>Версия</span><input id="modVersion" value="1.0.0" maxlength="24" spellcheck="false"></label>
+            <label class="field field--wide"><span>Автор</span><input id="modAuthor" value="Nothing" maxlength="60"></label>
+            <label class="field field--wide"><span>Описание</span><textarea id="modDescription" rows="2" maxlength="500">Мой мод для Nothing OS: акцент, поверхности и характер интерфейса.</textarea></label>
+          </div>
+          <div class="export-block">
+            <div class="export-block__info">
+              <span class="export-block__label">Файл</span>
+              <code id="exportName">my-nothing-mod.vmod</code>
+            </div>
+            <button class="btn btn--primary btn--wide" id="exportBtnBottom"><span class="btn-dot"></span> Собрать и сохранить</button>
+            <p class="export-block__hint">Файл устанавливается через «Настройки → Моды → Установить .vmod».</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="statusbar">
+      <span class="statusbar__left"><i class="status-dot"></i> Nothing Mod Studio</span>
+      <span class="statusbar__center" id="statusHint">Готово к сборке</span>
+      <span class="statusbar__right"><span id="blockStat">0 блоков</span><span class="status-sep"></span><span>Ctrl+S — экспорт</span></span>
+    </footer>
+  </div>
+
+  <div class="toast-stack" id="toasts" aria-live="polite"></div>
+  <input type="file" id="importFile" accept=".vmod,.json,application/json" hidden>
+  <script src="js/blocks.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

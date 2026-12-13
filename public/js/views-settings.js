@@ -1,7 +1,7 @@
 import { api } from './api.js';
 import { player } from './player.js';
 import { confirmDialog, esc, icon, openModal, toast } from './ui.js';
-import { applySettings, emit, fontList, state, themeList } from './state.js';
+import { applySettings, applyThemeSchedule, emit, fontList, normalizeAppName, state, themeList } from './state.js';
 import { mods, installModFile, exportModFile, fetchModCatalog, installCatalogMod } from './mods.js';
 
 const THEMES = themeList();
@@ -116,6 +116,7 @@ function commitSettings(patch = {}) {
   player.syncAudioSettings(next);
   emit('settings', next);
   if (state.user) api.updateSettings(next).catch(() => {});
+  if (next.autoTheme) setTimeout(() => applyThemeSchedule({ persist: true }), 0);
   return next;
 }
 
@@ -165,6 +166,9 @@ export function renderSettings(container, params = {}) {
     ['custom', 'Своё изображение'],
     ['video', 'Видео']
   ];
+  const brandName = normalizeAppName(s.appName);
+  const displayBrandName = brandName && brandName.toLowerCase() !== 'nothing' ? brandName : 'nothing';
+  const customBrand = displayBrandName !== 'nothing';
   const tabNav = SETTINGS_TABS.map((tab, index) => {
     const group = index === 0 || SETTINGS_TABS[index - 1].group !== tab.group
       ? `<div class="settings-nav__group">${esc(tab.group)}</div>`
@@ -198,6 +202,28 @@ export function renderSettings(container, params = {}) {
       <section class="settings-section" data-settings-panel="appearance">
         <h2 class="settings-title">${icon('palette')} Оформление</h2>
         <p class="muted">По умолчанию — Nothing OS: чёрные поверхности, точечная графика и красный акцент. Темы меняют палитру и настроение, а аниме-темы «Коната», «Миюки», «Цукаса» и «Кагами» добавляют талисман на главной.</p>
+        <div class="brand-editor" data-brand-editor>
+          <div class="brand-editor__top">
+            <div>
+              <span class="brand-editor__label">Название приложения</span>
+              <p class="brand-editor__hint">Показывается в шапке, меню, на экране входа и в заголовке окна. Пустое значение вернёт <b>nothing.</b></p>
+            </div>
+            <div class="brand-editor__preview" aria-live="polite">
+              <span data-brand-preview-name>${esc(displayBrandName)}</span><span class="brand-dot" data-brand-preview-dot${customBrand ? ' hidden' : ''}>.</span><span class="brand-by" data-brand-preview-by${customBrand ? '' : ' hidden'}> by Nothing</span>
+            </div>
+          </div>
+          <div class="brand-editor__row">
+            <input class="input" data-setting="appName" maxlength="24" value="${esc(brandName)}" placeholder="Example" aria-label="Название приложения" autocomplete="off" spellcheck="false">
+            <button class="btn btn--sm btn--ghost" type="button" data-brand-reset>Сбросить</button>
+          </div>
+          <span class="brand-editor__example">Пример: <b>Example by Nothing</b> · до 24 символов</span>
+        </div>
+        <div class="settings-subhead"><span>${icon('clock')} Тема по расписанию</span><span class="muted">проверка раз в минуту</span></div>
+        <div class="settings-row"><label>Авто-переключение темы</label><input type="checkbox" data-setting="autoTheme" ${s.autoTheme ? 'checked' : ''} /></div>
+        <div class="settings-row"><label>Дневная тема</label><select data-setting="dayTheme">${Object.keys(THEMES).map((id) => `<option value="${esc(id)}" ${s.dayTheme === id ? 'selected' : ''}>${esc(THEME_LABELS[id] || id)}</option>`).join('')}</select></div>
+        <div class="settings-row"><label>Ночная тема</label><select data-setting="nightTheme">${Object.keys(THEMES).map((id) => `<option value="${esc(id)}" ${s.nightTheme === id ? 'selected' : ''}>${esc(THEME_LABELS[id] || id)}</option>`).join('')}</select></div>
+        <div class="settings-row"><label>День начинается</label><input type="time" data-setting="dayStart" value="${esc(s.dayStart || '08:00')}" /></div>
+        <div class="settings-row"><label>Ночь начинается</label><input type="time" data-setting="nightStart" value="${esc(s.nightStart || '20:00')}" /></div>
         <div class="theme-grid">${Object.keys(THEMES).map((id) => `<button class="theme-card ${s.theme === id ? 'active' : ''}" data-theme="${esc(id)}"><span class="theme-dot" style="--theme-accent:${esc(THEMES[id].accent)};--theme-accent2:${esc(THEMES[id].accent2)}"></span><span>${esc(THEME_LABELS[id] || id)}</span></button>`).join('')}</div>
         <div class="settings-row"><label>Шрифт</label><select data-setting="font">${Object.keys(FONTS).map((id) => `<option value="${esc(id)}" ${s.font === id ? 'selected' : ''}>${esc(FONT_LABELS[id] || id)}</option>`).join('')}</select></div>
         <div class="settings-row"><label>Фон</label><select data-background-mode>${modes.map(([id, label]) => `<option value="${esc(id)}" ${backgroundMode(s) === id ? 'selected' : ''}>${esc(label)}</option>`).join('')}</select></div>
@@ -294,6 +320,7 @@ export function renderSettings(container, params = {}) {
             <input type="file" accept=".vmod,application/json" data-mod-install hidden>
           </label>
           <a class="btn btn--sm btn--ghost" href="https://nothingii.github.io/Nothing/#mods" target="_blank" rel="noopener">${icon('external')} Каталог на сайте</a>
+          <button class="btn btn--sm btn--ghost" data-open-studio>${icon('puzzle')} Mod Studio</button>
         </div>
         <div class="mods-list" data-mods-list></div>
         <div class="settings-subhead">
@@ -304,13 +331,13 @@ export function renderSettings(container, params = {}) {
       </section>
       <section class="settings-section" data-settings-panel="about">
         <h2 class="settings-title">${icon('info')} О приложении</h2>
-        <p class="muted">Nothing 1.1.1 · Electron · Windows и Linux</p>
+        <p class="muted">Nothing 1.2.0 · Electron · Windows, macOS и Linux</p>
         <div class="settings-actions">
           <button class="btn btn--sm btn--ghost" data-whats-new>${icon('sparkles')} Что нового</button>
           <button class="btn btn--sm btn--ghost" data-open-github>${icon('external')} GitHub</button>
         </div>
       </section>
-        <p class="muted version-line">Nothing 1.1.1</p>
+        <p class="muted version-line">Nothing 1.2.0</p>
         </div>
       </div>
     </div>`;
@@ -407,6 +434,33 @@ export function renderSettings(container, params = {}) {
     commitSettings({ [el.dataset.setting]: readSettingValue(el) });
   }));
 
+  const brandInput = container.querySelector('[data-setting="appName"]');
+  const brandPreviewName = container.querySelector('[data-brand-preview-name]');
+  const brandPreviewDot = container.querySelector('[data-brand-preview-dot]');
+  const brandPreviewBy = container.querySelector('[data-brand-preview-by]');
+  const paintBrandPreview = () => {
+    if (!brandInput) return;
+    const normalized = normalizeAppName(brandInput.value);
+    const name = normalized && normalized.toLowerCase() !== 'nothing' ? normalized : 'nothing';
+    const custom = name !== 'nothing';
+    if (brandPreviewName) brandPreviewName.textContent = name;
+    if (brandPreviewDot) brandPreviewDot.hidden = custom;
+    if (brandPreviewBy) brandPreviewBy.hidden = !custom;
+  };
+  if (brandInput) {
+    brandInput.addEventListener('input', paintBrandPreview);
+    paintBrandPreview();
+  }
+  const resetBrand = container.querySelector('[data-brand-reset]');
+  if (resetBrand) {
+    resetBrand.addEventListener('click', () => {
+      if (brandInput) brandInput.value = '';
+      paintBrandPreview();
+      commitSettings({ appName: '' });
+      toast('Название возвращено к nothing.', 'success');
+    });
+  }
+
   const modeSelect = container.querySelector('[data-background-mode]');
   if (modeSelect) modeSelect.addEventListener('change', () => {
     commitSettings(backgroundPatch(modeSelect.value, state.settings));
@@ -466,6 +520,8 @@ export function renderSettings(container, params = {}) {
   }
   const githubButton = container.querySelector('[data-open-github]');
   if (githubButton) githubButton.addEventListener('click', () => openExternalUrl('https://github.com/nothingii/Nothing'));
+  const studioButton = container.querySelector('[data-open-studio]');
+  if (studioButton) studioButton.addEventListener('click', () => openExternalUrl('https://nothingii.github.io/Nothing/#studio'));
 
   const resetAppearance = container.querySelector('[data-reset-appearance]');
   if (resetAppearance) {
@@ -477,7 +533,7 @@ export function renderSettings(container, params = {}) {
         danger: false
       });
       if (!ok) return;
-      commitSettings({ theme: 'nothing', font: 'nothing', accentColor: '', density: 'comfortable', fontScale: 1, blur: 0, panelOpacity: 0.72, coverBackground: false, amoled: true });
+      commitSettings({ theme: 'nothing', appName: '', autoTheme: false, font: 'nothing', accentColor: '', density: 'comfortable', fontScale: 1, blur: 0, panelOpacity: 0.72, coverBackground: false, amoled: true });
       toast('Оформление сброшено', 'success');
       renderSettings(container);
     });

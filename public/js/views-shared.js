@@ -21,6 +21,7 @@ import {
 } from './state.js';
 import { player } from './player.js';
 import { startTrackRadio } from './track-radio.js';
+import { getTrackNote, openTrackNoteEditor } from './track-notes.js';
 
 export function playTracks(tracks, index, context = {}) {
   const track = tracks[index];
@@ -190,6 +191,12 @@ export function openTrackMenu(track, x, y, context = {}) {
     label: 'Скопировать название',
     icon: 'copy',
     action: () => navigator.clipboard && navigator.clipboard.writeText(`${track.artist} — ${track.title}`)
+  });
+  items.push({
+    key: 'note',
+    label: getTrackNote(track) ? 'Изменить заметку' : 'Заметка к треку',
+    icon: 'edit',
+    action: () => openTrackNoteEditor(track)
   });
   if (context && typeof context.onRemove === 'function') {
     items.push('-', { key: 'remove', label: 'Удалить из плейлиста', icon: 'trash', danger: true, action: () => context.onRemove(track) });

@@ -1,0 +1,37 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "blueprint",
+  "name": "Blueprint",
+  "description": "Инженерный чертёж Nothing: тёмно-синие поверхности, миллиметровая сетка, белые линии и голубой акцент.",
+  "theme": {
+    "vars": {
+      "--accent": "#7dd3fc",
+      "--accent-2": "#bae6fd",
+      "--accent-rgb": "125,211,252",
+      "--accent-ink": "#04121f",
+      "--bg": "#07111d",
+      "--bg-2": "#0a1626",
+      "--text": "#e8f4ff",
+      "--muted": "#8ba6bf",
+      "--dim": "#58738c",
+      "--line": "rgba(125,211,252,.16)",
+      "--line-strong": "rgba(125,211,252,.34)",
+      "--panel": "rgba(8,20,34,.78)",
+      "--panel-2": "rgba(11,27,45,.9)",
+      "--panel-solid": "#0a1727",
+      "--field": "rgba(125,211,252,.06)",
+      "--nothing-red": "#7dd3fc",
+      "--nothing-red-rgb": "125,211,252",
+      "--nothing-grid": "rgba(125,211,252,.12)"
+    }
+  },
+  "css": "body.mod-theme-blueprint { background: #07111d !important; color: #e8f4ff !important; }\nbody.mod-theme-blueprint .backdrop { background: #07111d !important; }\nbody.mod-theme-blueprint .backdrop__image { background: radial-gradient(900px 620px at 78% -12%, rgba(125,211,252,.15), transparent 62%), radial-gradient(720px 520px at 8% 108%, rgba(56,189,248,.09), transparent 60%), linear-gradient(160deg,#0a1a2c,#050d17) !important; opacity: 1 !important; filter: none !important; transform: none !important; }\nbody.mod-theme-blueprint .backdrop::before { inset: 0 !important; width: auto !important; height: auto !important; border-radius: 0 !important; background-image: linear-gradient(rgba(125,211,252,.09) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,.09) 1px, transparent 1px) !important; background-size: 28px 28px !important; opacity: .62 !important; animation: none !important; filter: none !important; mask-image: linear-gradient(180deg,#000 25%,transparent 96%) !important; -webkit-mask-image: linear-gradient(180deg,#000 25%,transparent 96%) !important; }\nbody.mod-theme-blueprint .backdrop::after { background: radial-gradient(circle at 74% 12%, rgba(125,211,252,.16), transparent 46%) !important; }\nbody.mod-theme-blueprint .backdrop__orb, body.mod-theme-blueprint .backdrop__noise { opacity: .18 !important; }\nbody.mod-theme-blueprint .backdrop__shade { background: linear-gradient(180deg,rgba(7,17,29,.18),rgba(7,17,29,.52)) !important; }\nbody.mod-theme-blueprint .titlebar, body.mod-theme-blueprint .sidebar, body.mod-theme-blueprint .player { background: rgba(7,17,29,.9) !important; border-color: rgba(125,211,252,.2) !important; }\nbody.mod-theme-blueprint .titlebar__brand, body.mod-theme-blueprint .sidebar__brand, body.mod-theme-blueprint .page-title, body.mod-theme-blueprint .section-title, body.mod-theme-blueprint .greeting__hello, body.mod-theme-blueprint .now-playing__title { color: #e8f4ff !important; text-shadow: 0 0 22px rgba(125,211,252,.18); }\nbody.mod-theme-blueprint .brand-dot { background: #7dd3fc !important; box-shadow: 0 0 12px rgba(125,211,252,.8) !important; }\nbody.mod-theme-blueprint .nav-item { color: #8ba6bf !important; border-radius: 6px !important; }\nbody.mod-theme-blueprint .nav-item:hover { background: rgba(125,211,252,.08) !important; color: #e8f4ff !important; }\nbody.mod-theme-blueprint .nav-item.is-active { background: rgba(125,211,252,.16) !important; color: #e8f4ff !important; box-shadow: inset 2px 0 0 #7dd3fc, 0 0 24px rgba(125,211,252,.08) !important; }\nbody.mod-theme-blueprint .side-link, body.mod-theme-blueprint .sidebar__label, body.mod-theme-blueprint .user-card__sub { color: #6f8ba5 !important; }\nbody.mod-theme-blueprint .card__art, body.mod-theme-blueprint .panel, body.mod-theme-blueprint .settings-section, body.mod-theme-blueprint .mod-card, body.mod-theme-blueprint .stat-block, body.mod-theme-blueprint .stat-hero__card, body.mod-theme-blueprint .playlist-hero, body.mod-theme-blueprint .now-playing__art { border-color: rgba(125,211,252,.24) !important; box-shadow: 0 18px 50px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.035) !important; }\nbody.mod-theme-blueprint .card:hover .card__art { border-color: rgba(186,230,253,.7) !important; box-shadow: 0 0 0 1px rgba(125,211,252,.26), 0 22px 60px rgba(0,0,0,.36) !important; }\nbody.mod-theme-blueprint .card__title, body.mod-theme-blueprint .track__title { color: #e8f4ff !important; }\nbody.mod-theme-blueprint .card__sub, body.mod-theme-blueprint .track__artist, body.mod-theme-blueprint .muted { color: #8ba6bf !important; }\nbody.mod-theme-blueprint .btn { border-color: rgba(125,211,252,.28) !important; color: #c9ecff !important; }\nbody.mod-theme-blueprint .btn:hover { background: rgba(125,211,252,.12) !important; color: #fff !important; }\nbody.mod-theme-blueprint .btn--primary, body.mod-theme-blueprint .chip.is-active { background: #7dd3fc !important; border-color: #7dd3fc !important; color: #04121f !important; }\nbody.mod-theme-blueprint .input, body.mod-theme-blueprint input, body.mod-theme-blueprint textarea, body.mod-theme-blueprint select { background: rgba(125,211,252,.055) !important; border-color: rgba(125,211,252,.2) !important; color: #e8f4ff !important; }\nbody.mod-theme-blueprint .page-kicker, body.mod-theme-blueprint .sidebar__label { letter-spacing: .22em !important; }\nbody.mod-theme-blueprint .result-best, body.mod-theme-blueprint .wave-hero { border: 1px solid rgba(125,211,252,.22) !important; background-image: linear-gradient(rgba(125,211,252,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(125,211,252,.04) 1px, transparent 1px) !important; background-size: 20px 20px !important; }\nbody.mod-theme-blueprint .player__title { color: #e8f4ff !important; }\nbody.mod-theme-blueprint .player__progress, body.mod-theme-blueprint .seek__fill { background: #7dd3fc !important; }",
+  "studio": {
+    "version": 1,
+    "template": "theme",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

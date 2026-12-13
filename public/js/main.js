@@ -2,9 +2,11 @@ import { api } from './api.js';
 import { icon, toast, avatarMarkup, openModal, verifiedMarkup } from './ui.js';
 import {
   applySettings,
+  brandMarkup,
   loadProviders,
   on,
   refreshLibrary,
+  startThemeSchedule,
   state,
   themeList,
   openAddToPlaylist
@@ -136,6 +138,7 @@ async function enterApp(me) {
   state.library.stats = me.stats || {};
   const merged = { ...state.settings, ...(me.settings || {}) };
   applySettings(merged);
+  startThemeSchedule();
   player.setBassBoost(Boolean(merged.bassBoost));
   if (merged.ratePreset && merged.ratePreset !== player.preset) player.setPreset(merged.ratePreset);
   renderAnnouncement();
@@ -190,7 +193,7 @@ function renderSidebar() {
     <div class="sidebar__top">
       <a class="sidebar__brand" href="#/home" style="text-decoration:none">
         <img class="brand-mark" src="/img/nothing-mark.svg" alt="" width="26" height="26">
-        <span>nothing<span class="brand-dot">.</span></span>
+        <span class="sidebar__brand-text">${brandMarkup()}</span>
       </a>
       <button class="sidebar__bell" data-notifications title="Уведомления" aria-label="Уведомления" aria-expanded="false">
         ${icon('bell')}<span class="notif-dot" data-notif-dot hidden></span>

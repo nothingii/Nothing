@@ -46,6 +46,12 @@ const FONTS = {
 
 const DEFAULT_SETTINGS = {
   theme: 'nothing',
+  appName: '',
+  autoTheme: false,
+  dayTheme: 'ice',
+  nightTheme: 'nothing',
+  dayStart: '08:00',
+  nightStart: '20:00',
   font: 'nothing',
   backgroundUrl: '',
   blur: 0,
@@ -163,6 +169,87 @@ export function fontList() {
   return FONTS;
 }
 
+export function normalizeAppName(value) {
+  return String(value || '')
+    .replace(/[\u0000-\u001f<>]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 24);
+}
+
+export function appBrandName() {
+  const name = normalizeAppName(state.settings.appName);
+  return name && name.toLowerCase() !== 'nothing' ? name : 'nothing';
+}
+
+export function appBrandFull() {
+  const name = appBrandName();
+  return name === 'nothing' ? 'nothing' : `${name} by Nothing`;
+}
+
+export function brandMarkup() {
+  const name = appBrandName();
+  const custom = name !== 'nothing';
+  return `<span data-brand-name>${esc(name)}</span><span class="brand-dot" data-brand-dot${custom ? ' hidden' : ''}>.</span><span class="brand-by" data-brand-by${custom ? '' : ' hidden'}> by Nothing</span>`;
+}
+
+function applyBranding() {
+  const name = appBrandName();
+  const custom = name !== 'nothing';
+  document.body.classList.toggle('has-custom-brand', custom);
+  document.querySelectorAll('[data-brand-name]').forEach((el) => {
+    el.textContent = name;
+  });
+  document.querySelectorAll('[data-brand-dot]').forEach((el) => {
+    el.hidden = custom;
+  });
+  document.querySelectorAll('[data-brand-by]').forEach((el) => {
+    el.hidden = !custom;
+    el.textContent = ' by Nothing';
+  });
+}
+
+function parseClock(value, fallback) {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(String(value || '').trim());
+  if (!match) return fallback;
+  const minutes = Number(match[1]) * 60 + Number(match[2]);
+  return Number.isFinite(minutes) && minutes >= 0 && minutes < 1440 ? minutes : fallback;
+}
+
+function scheduledThemeId() {
+  const settings = state.settings;
+  if (!settings.autoTheme) return '';
+  const day = THEMES[settings.dayTheme] ? settings.dayTheme : 'nothing';
+  const night = THEMES[settings.nightTheme] ? settings.nightTheme : 'nothing';
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const dayStart = parseClock(settings.dayStart, 8 * 60);
+  const nightStart = parseClock(settings.nightStart, 20 * 60);
+  let isDay;
+  if (dayStart === nightStart) isDay = true;
+  else if (dayStart < nightStart) isDay = minutes >= dayStart && minutes < nightStart;
+  else isDay = minutes >= dayStart || minutes < nightStart;
+  return isDay ? day : night;
+}
+
+let themeScheduleTimer = 0;
+
+export function applyThemeSchedule({ persist = false } = {}) {
+  const next = scheduledThemeId();
+  if (!next || next === state.settings.theme) return next;
+  const merged = { ...state.settings, theme: next };
+  applySettings(merged);
+  if (persist && state.user) api.updateSettings(merged).catch(() => {});
+  emit('settings', merged);
+  return next;
+}
+
+export function startThemeSchedule() {
+  if (themeScheduleTimer) clearInterval(themeScheduleTimer);
+  themeScheduleTimer = setInterval(() => applyThemeSchedule({ persist: true }), 60000);
+  applyThemeSchedule({ persist: false });
+}
+
 export function applySettings(settings = state.settings) {
   state.settings = { ...DEFAULT_SETTINGS, ...settings };
   // One-time move from the old default theme to the Nothing OS skin.
@@ -204,6 +291,7 @@ export function applySettings(settings = state.settings) {
   for (const id of ANIME_THEMES) {
     document.body.classList.toggle(`theme-${id}`, state.settings.theme === id);
   }
+  applyBranding();
   localStorage.setItem('nothing.settings', JSON.stringify(state.settings));
   api.useProxy = state.settings.proxyStreams !== false;
   updateBackdrop();

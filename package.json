@@ -1,6 +1,6 @@
 {
   "name": "nothing-music",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "private": true,
   "description": "Nothing — музыкальная площадка с поиском по сервисам, своей волной и плеером",
   "author": {
@@ -17,6 +17,10 @@
     "build:portable": "electron-builder --win portable",
     "build:setup": "electron-builder --win nsis",
     "build:linux": "electron-builder --linux --config.directories.output=dist-linux",
+    "build:mac:x64": "electron-builder --mac zip dmg --x64 --config.directories.output=dist-mac",
+    "build:mac:arm64": "electron-builder --mac zip dmg --arm64 --config.directories.output=dist-mac",
+    "build:mac": "npm run build:mac:x64 && npm run build:mac:arm64",
+    "build:studio": "npm --prefix studio run build:win",
     "build:desktop-all": "npm run build && npm run build:linux"
   },
   "dependencies": {
@@ -95,6 +99,7 @@
     },
     "linux": {
       "target": [
+        "tar.gz",
         "AppImage",
         "deb"
       ],
@@ -102,6 +107,29 @@
       "category": "Audio",
       "maintainer": "Nothing <nothingii@users.noreply.github.com>",
       "artifactName": "Nothing-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.music",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Nothing-${version}-mac-${arch}.${ext}"
     },
     "publish": [
       {

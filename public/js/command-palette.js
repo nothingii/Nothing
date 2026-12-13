@@ -6,6 +6,7 @@ import { openNowPlaying, toggleQueue } from './player-ui.js';
 import { playTracks } from './views-shared.js';
 import { startTrackRadio } from './track-radio.js';
 import { openShortcutHelp } from './shortcuts.js';
+import { getTrackNote, openTrackNoteEditor } from './track-notes.js';
 
 let host = null;
 let input = null;
@@ -290,6 +291,16 @@ function commandItems() {
       shortcut: 'L',
       keywords: 'like лайк любимые',
       run: () => import('./state.js').then(({ toggleLike }) => toggleLike(current)),
+      disabled: !current
+    },
+    {
+      key: 'action:note',
+      group: 'Команды',
+      title: current && getTrackNote(current) ? 'Изменить заметку к треку' : 'Заметка к треку',
+      subtitle: current ? `${getTrackNote(current) ? getTrackNote(current).slice(0, 64) : 'Личная заметка'} · ${current.title}` : 'Нет активного трека',
+      icon: 'edit',
+      keywords: 'note заметка запись мысль',
+      run: () => openTrackNoteEditor(current),
       disabled: !current
     },
     {

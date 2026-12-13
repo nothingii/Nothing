@@ -9,6 +9,7 @@ import {
   toast
 } from './ui.js';
 import {
+  appBrandFull,
   isLiked,
   on,
   openAddToPlaylist,
@@ -21,6 +22,7 @@ import {
 import { player, SPEED_PRESETS, EQ_PRESETS } from './player.js';
 import { startTrackRadio } from './track-radio.js';
 import { createGlyphViz } from './visualizer.js';
+import { getTrackNote, openTrackNoteEditor } from './track-notes.js';
 
 let speedPop = null;
 let eqPop = null;
@@ -228,6 +230,9 @@ export function initPlayerUI() {
   // Settings can be changed from the settings view without reloading the app.
   const syncSettings = () => {
     player.syncAudioSettings(state.settings);
+    document.title = player.current
+      ? `${player.current.title} · ${player.current.artist} — ${appBrandFull()}`
+      : `${appBrandFull()} — музыка без границ`;
     if (state.settings && typeof state.settings.karaoke === 'boolean') {
       if (state.settings.karaoke === false && karaokeOpen) toggleKaraoke(false);
       else if (state.settings.karaoke === true && !karaokeOpen && player.current) toggleKaraoke(true);
@@ -313,7 +318,7 @@ function refreshTrack() {
         <div class="player__artist">Выберите трек, включите волну или загрузите файл</div>
       </div>
     </div>`;
-    document.title = 'Nothing — музыка без границ';
+    document.title = `${appBrandFull()} — музыка без границ`;
     return;
   }
   const cover = api.cover(track);
@@ -339,7 +344,7 @@ function refreshTrack() {
     if (likedNow) toast('Добавлено в любимые', 'success');
   });
   host.querySelector('[data-pl-add]').addEventListener('click', () => openAddToPlaylist(track));
-  document.title = `${track.title} · ${track.artist} — Nothing`;
+  document.title = `${track.title} · ${track.artist} — ${appBrandFull()}`;
   if (state.settings.coverBackground !== false) {
     state.coverUrl = api.cover(track);
     updateBackdrop();
@@ -1510,6 +1515,7 @@ function paintNowPlayingSettings() {
 
 function openTrackInfo(track) {
   if (!track) return;
+  const note = getTrackNote(track);
   const rows = [
     ['Название', track.title],
     ['Исполнитель', track.artist],
@@ -1524,13 +1530,25 @@ function openTrackInfo(track) {
     body: `<div class="info-list">${rows
       .map(([label, value]) => `<div class="info-row"><span>${esc(label)}</span><b>${esc(String(value))}</b></div>`)
       .join('')}</div>
+      <div class="track-note-card${note ? ' has-note' : ''}" data-info-note-card>
+        <div class="track-note-card__head"><span>${icon('edit')} Личная заметка</span><span class="track-note-card__hint">только на этом устройстве</span></div>
+        <p class="track-note-card__text" data-info-note-text>${note ? esc(note) : 'Запишите мысль, строчку или повод вернуться к треку.'}</p>
+      </div>
       <div class="modal__actions">
+        <button class="btn btn--sm btn--ghost" data-info-note>${icon('edit')} ${note ? 'Изменить заметку' : 'Добавить заметку'}</button>
         ${track.page ? `<button class="btn btn--sm btn--ghost" data-info-open>${icon('external')} Открыть в ${esc(sourceName(track))}</button>` : ''}
         <button class="btn btn--sm" data-close>Закрыть</button>
       </div>`,
-    onMount(root) {
+    onMount(root, close) {
       const open = root.querySelector('[data-info-open]');
       if (open) open.addEventListener('click', () => api.external(track.page));
+      const noteButton = root.querySelector('[data-info-note]');
+      if (noteButton) {
+        noteButton.addEventListener('click', () => {
+          close();
+          openTrackNoteEditor(track);
+        });
+      }
     }
   });
 }

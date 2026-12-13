@@ -199,6 +199,18 @@
     const buttons = $$('.filter-btn', filterHost);
     const cards = $$('.mod-card', modsGrid);
     const total = cards.length;
+    const modsCount = $('#modsCount');
+    const counts = { all: total };
+    cards.forEach((card) => {
+      const kind = card.dataset.kind || 'all';
+      counts[kind] = (counts[kind] || 0) + 1;
+    });
+
+    buttons.forEach((btn) => {
+      const badge = $('span', btn);
+      if (badge) badge.textContent = String(counts[btn.dataset.filter] || 0);
+    });
+    if (modsCount) modsCount.textContent = String(total);
 
     const applyFilter = (kind) => {
       let visible = 0;
@@ -213,8 +225,7 @@
         btn.setAttribute('aria-selected', String(active));
       });
       if (modsEmpty) modsEmpty.hidden = visible !== 0;
-      const counter = $('.section__meta span', document);
-      if (counter) counter.textContent = kind === 'all' ? String(total) : `${visible} из ${total}`;
+      if (modsCount) modsCount.textContent = kind === 'all' ? String(total) : `${visible} из ${total}`;
     };
 
     buttons.forEach((btn) => btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all')));

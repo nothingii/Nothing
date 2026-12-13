@@ -1,0 +1,20 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "glyph-rail",
+  "name": "Glyph Rail",
+  "description": "Светодиодная рейка в духе Glyph: пульсирующая точечная линия вдоль интерфейса и акцентные грани карточек.",
+  "theme": {
+    "vars": {
+      "--radius": "15px"
+    }
+  },
+  "css": "body.mod-theme-glyph-rail .sidebar { position: relative; border-right-color: rgba(215,25,33,.18) !important; }\nbody.mod-theme-glyph-rail .sidebar::after { content: \"\"; position: absolute; top: 96px; bottom: 118px; right: 9px; width: 3px; border-radius: 3px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.9) 0 3px, transparent 3px 11px); box-shadow: 0 0 12px rgba(255,255,255,.36); opacity: .34; pointer-events: none; animation: glyph-rail-pulse 3.2s ease-in-out infinite; }\nbody.mod-theme-glyph-rail .titlebar { position: relative; }\nbody.mod-theme-glyph-rail .titlebar::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7) 18%, rgba(215,25,33,.9) 50%, rgba(255,255,255,.7) 82%, transparent); opacity: .5; }\nbody.mod-theme-glyph-rail .backdrop::before { background-image: radial-gradient(circle, rgba(255,255,255,.2) 1px, transparent 1.5px) !important; background-size: 18px 18px !important; opacity: .3 !important; animation: none !important; }\nbody.mod-theme-glyph-rail .nav-item.is-active { position: relative; }\nbody.mod-theme-glyph-rail .nav-item.is-active::after { content: \"\"; position: absolute; right: 10px; width: 5px; height: 5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px rgba(255,255,255,.9), 0 0 18px var(--nothing-red); }\nbody.mod-theme-glyph-rail .card__art { border-bottom: 2px dotted rgba(255,255,255,.27) !important; }\nbody.mod-theme-glyph-rail .card:hover .card__art { border-bottom-color: var(--nothing-red) !important; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 18px 46px rgba(0,0,0,.42), 0 8px 22px rgba(215,25,33,.12) !important; }\nbody.mod-theme-glyph-rail .card__art::after { content: \"\"; display: block; position: absolute; left: 10px; right: 10px; bottom: 7px; height: 3px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 2px, transparent 2px 7px); opacity: .22; pointer-events: none; }\nbody.mod-theme-glyph-rail .player { position: relative; border-top-color: rgba(255,255,255,.16) !important; }\nbody.mod-theme-glyph-rail .player::before { content: \"\"; position: absolute; left: 18%; right: 18%; top: -1px; height: 1px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.8) 0 2px, transparent 2px 8px); opacity: .34; }\nbody.mod-theme-glyph-rail .player__progress, body.mod-theme-glyph-rail .seek__fill { background: linear-gradient(90deg, rgba(255,255,255,.9), var(--nothing-red)) !important; box-shadow: 0 0 12px rgba(215,25,33,.42) !important; }\nbody.mod-theme-glyph-rail .section-title::after { content: \"\"; display: inline-block; width: 4px; height: 4px; margin-left: .42em; border-radius: 50%; background: var(--nothing-red); box-shadow: 0 0 9px var(--nothing-red); vertical-align: .2em; }\nbody.mod-theme-glyph-rail .chip.is-active { box-shadow: 0 0 16px rgba(255,255,255,.18) !important; }\nbody.mod-theme-glyph-rail .settings-section, body.mod-theme-glyph-rail .panel { border-bottom: 1px dotted rgba(255,255,255,.18) !important; }\n@keyframes glyph-rail-pulse { 0%, 100% { opacity: .28; transform: scaleY(.94); } 48% { opacity: .72; transform: scaleY(1); } 52% { opacity: .62; } }",
+  "studio": {
+    "version": 1,
+    "template": "style",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

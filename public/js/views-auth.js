@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { esc, icon, toast } from './ui.js';
 import { githubIcon, googleIcon, yandexIcon } from './icons.js';
+import { brandMarkup } from './state.js';
 
 let pollTimer = 0;
 
@@ -69,7 +70,7 @@ export function renderAuth(host, { config, onSuccess }) {
   host.innerHTML = `<div class="auth__bg"></div><div class="auth__noise"></div>
     <div class="auth__inner">
       <div class="auth__promo">
-        <div class="auth__logo"><span class="brand-mark"></span>nothing</div>
+        <div class="auth__logo"><span class="brand-mark"></span>${brandMarkup()}</div>
         <h1>Музыка<span>ничего лишнего.</span></h1>
         <p>Один плеер для Deezer, Apple Music, Bandcamp, Яндекс Музыки, Spotify, YouTube Music, VK и ваших локальных файлов. Персональная волна, плейлисты и красивый звук.</p>
         <div class="auth__features">

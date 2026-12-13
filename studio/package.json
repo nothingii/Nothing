@@ -1,0 +1,80 @@
+{
+  "name": "nothing-mod-studio",
+  "productName": "Nothing Mod Studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nothing Mod Studio — визуальный конструктор модов .vmod в стиле Nothing OS",
+  "author": {
+    "name": "Nothing",
+    "email": "nothingii@users.noreply.github.com"
+  },
+  "homepage": "https://nothingii.github.io/Nothing/#studio",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win portable",
+    "build:linux": "electron-builder --linux --x64 --config.directories.output=dist-linux",
+    "build:mac:x64": "electron-builder --mac dmg --x64 --config.directories.output=dist-mac",
+    "build:mac:arm64": "electron-builder --mac dmg --arm64 --config.directories.output=dist-mac",
+    "build:mac": "npm run build:mac:x64 && npm run build:mac:arm64",
+    "build:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "33.4.11",
+    "electron-builder": "25.1.8"
+  },
+  "build": {
+    "appId": "app.nothing.modstudio",
+    "productName": "Nothing Mod Studio",
+    "copyright": "Nothing",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "index.html",
+      "styles.css",
+      "js/**/*",
+      "main.js",
+      "preload.js",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "../build/icon.ico",
+      "artifactName": "Nothing-Mod-Studio-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Nothing-Mod-Studio-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "tar.gz",
+        "deb",
+        "AppImage"
+      ],
+      "category": "AudioVideo",
+      "maintainer": "Nothing <nothingii@users.noreply.github.com>",
+      "icon": "../build/icon.png",
+      "artifactName": "Nothing-Mod-Studio-${version}-${arch}.${ext}"
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.developer-tools",
+      "identity": null,
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "Nothing-Mod-Studio-${version}-mac-${arch}.${ext}"
+    }
+  }
+}

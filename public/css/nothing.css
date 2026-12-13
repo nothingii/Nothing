@@ -1716,3 +1716,203 @@ body.route-settings .shell { padding-left: 12px; }
   --nothing-red: var(--accent);
   --nothing-red-rgb: var(--accent-rgb);
 }
+
+/* ---------------------------------------------------------
+   Custom application name — “Example by Nothing”
+   --------------------------------------------------------- */
+.titlebar__brand-text,
+.sidebar__brand-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0;
+  min-width: 0;
+}
+.brand-by {
+  margin-left: 0.42em;
+  font-size: 0.68em;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.52);
+  -webkit-text-fill-color: currentColor;
+}
+body.theme-nothing .titlebar__brand .brand-by,
+body.theme-nothing .sidebar__brand .brand-by,
+body.theme-nothing .auth__logo .brand-by {
+  color: rgba(255, 255, 255, 0.56);
+  background: none;
+  -webkit-text-fill-color: rgba(255, 255, 255, 0.56);
+  text-shadow: none;
+}
+body.has-custom-brand .titlebar__brand,
+body.has-custom-brand .sidebar__brand,
+body.has-custom-brand .auth__logo {
+  letter-spacing: 0.025em;
+  text-transform: none;
+}
+body.has-custom-brand .titlebar__brand { font-size: 12px; }
+body.has-custom-brand .sidebar__brand { font-size: 19px; }
+body.has-custom-brand .auth__logo::after { display: none; }
+body.has-custom-brand .titlebar__brand [data-brand-name],
+body.has-custom-brand .sidebar__brand [data-brand-name] {
+  display: inline-block;
+  max-width: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.brand-editor {
+  margin: 16px 0 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.brand-editor__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+.brand-editor__label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.brand-editor__hint {
+  margin: 5px 0 0;
+  max-width: 500px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.brand-editor__hint b { color: var(--text); font-weight: 700; }
+.brand-editor__preview {
+  display: inline-flex;
+  align-items: baseline;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px dashed rgba(var(--accent-rgb), 0.35);
+  border-radius: 10px;
+  background: rgba(var(--accent-rgb), 0.05);
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  color: var(--text);
+}
+.brand-editor__preview .brand-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 0.2em;
+  border-radius: 50%;
+  background: var(--nothing-red, var(--accent));
+  box-shadow: 0 0 10px rgba(var(--accent-rgb), 0.7);
+  vertical-align: 0.12em;
+}
+.brand-editor__preview .brand-by {
+  font-size: 0.54em;
+  color: var(--muted);
+  -webkit-text-fill-color: currentColor;
+}
+.brand-editor__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.brand-editor__row .input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+}
+.brand-editor__example {
+  display: block;
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.brand-editor__example b { color: var(--muted); font-weight: 600; }
+@media (max-width: 760px) {
+  .brand-editor__top { flex-direction: column; align-items: flex-start; }
+  .brand-editor__preview { font-size: 20px; }
+}
+
+/* ---------------------------------------------------------
+   Local track notes
+   --------------------------------------------------------- */
+.track-note-card {
+  margin: 4px 0 16px;
+  padding: 12px 14px;
+  border: 1px dashed var(--line-strong, var(--line));
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+}
+.track-note-card.has-note {
+  border-style: solid;
+  border-color: rgba(var(--accent-rgb), 0.32);
+  background: rgba(var(--accent-rgb), 0.045);
+}
+.track-note-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.track-note-card__head span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.track-note-card__head svg { width: 13px; height: 13px; }
+.track-note-card__hint {
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: none;
+  font-weight: 500;
+}
+.track-note-card__text {
+  margin: 9px 0 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 190px;
+  overflow: auto;
+}
+.track-note-card:not(.has-note) .track-note-card__text { color: var(--muted); }
+.note-modal { width: min(560px, calc(100vw - 32px)); }
+.note-editor { display: grid; gap: 8px; }
+.note-editor > span {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.note-editor textarea {
+  min-height: 168px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.note-editor__meta {
+  margin-top: 9px;
+  font-size: 11px;
+  color: var(--dim);
+}
+.note-editor__actions { margin-top: 18px; }
+.note-editor__actions [data-note-delete] { margin-right: auto; color: #ff8b91; border-color: rgba(255, 90, 98, 0.26); }
+.note-editor__actions [data-note-delete]:hover { color: #fff; background: rgba(255, 70, 80, 0.18); }

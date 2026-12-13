@@ -1,0 +1,37 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "solar",
+  "name": "Solar Flare",
+  "description": "Тёплая солнечная тема: янтарный свет, глубокий графит и мягкие оранжевые блики на каждом экране.",
+  "theme": {
+    "vars": {
+      "--accent": "#ffb000",
+      "--accent-2": "#ffd166",
+      "--accent-rgb": "255,176,0",
+      "--accent-ink": "#241400",
+      "--bg": "#160f06",
+      "--bg-2": "#1f1509",
+      "--text": "#fff5dc",
+      "--muted": "#d7ba88",
+      "--dim": "#9f8258",
+      "--line": "rgba(255,176,0,.17)",
+      "--line-strong": "rgba(255,176,0,.36)",
+      "--panel": "rgba(34,24,11,.8)",
+      "--panel-2": "rgba(44,31,14,.92)",
+      "--panel-solid": "#21180c",
+      "--field": "rgba(255,176,0,.06)",
+      "--nothing-red": "#ffb000",
+      "--nothing-red-rgb": "255,176,0",
+      "--nothing-grid": "rgba(255,176,0,.12)"
+    }
+  },
+  "css": "body.mod-theme-solar { background: #160f06 !important; color: #fff5dc !important; }\nbody.mod-theme-solar .backdrop { background: #160f06 !important; }\nbody.mod-theme-solar .backdrop__image { background: radial-gradient(620px 620px at 80% 2%, rgba(255,209,102,.3), rgba(255,122,26,.12) 36%, transparent 66%), radial-gradient(900px 600px at 4% 100%, rgba(255,122,26,.1), transparent 60%), linear-gradient(160deg,#241708,#100b04) !important; opacity: 1 !important; filter: none !important; transform: none !important; }\nbody.mod-theme-solar .backdrop::before { background-image: radial-gradient(circle, rgba(255,176,0,.16) 1px, transparent 1.4px) !important; background-size: 24px 24px !important; opacity: .45 !important; animation: none !important; }\nbody.mod-theme-solar .backdrop::after { background: radial-gradient(circle at 80% 2%, rgba(255,209,102,.26), transparent 42%) !important; }\nbody.mod-theme-solar .backdrop__orb--a { background: rgba(255,176,0,.25) !important; filter: blur(90px) !important; }\nbody.mod-theme-solar .backdrop__orb--b { background: rgba(255,105,0,.16) !important; filter: blur(120px) !important; }\nbody.mod-theme-solar .backdrop__shade { background: linear-gradient(180deg,rgba(22,15,6,.1),rgba(22,15,6,.56)) !important; }\nbody.mod-theme-solar .titlebar, body.mod-theme-solar .sidebar, body.mod-theme-solar .player { background: rgba(22,15,6,.9) !important; border-color: rgba(255,176,0,.2) !important; }\nbody.mod-theme-solar .titlebar__brand, body.mod-theme-solar .sidebar__brand, body.mod-theme-solar .page-title, body.mod-theme-solar .section-title, body.mod-theme-solar .now-playing__title { color: #fff5dc !important; text-shadow: 0 0 28px rgba(255,176,0,.24); }\nbody.mod-theme-solar .brand-dot { background: #ffb000 !important; box-shadow: 0 0 12px rgba(255,176,0,.85) !important; }\nbody.mod-theme-solar .nav-item { color: #c7a978 !important; }\nbody.mod-theme-solar .nav-item:hover { background: rgba(255,176,0,.08) !important; color: #fff5dc !important; }\nbody.mod-theme-solar .nav-item.is-active { background: rgba(255,176,0,.16) !important; color: #fff5dc !important; box-shadow: inset 2px 0 0 #ffb000, 0 0 24px rgba(255,176,0,.07) !important; }\nbody.mod-theme-solar .side-link, body.mod-theme-solar .sidebar__label, body.mod-theme-solar .user-card__sub { color: #a98d5c !important; }\nbody.mod-theme-solar .card__art, body.mod-theme-solar .panel, body.mod-theme-solar .settings-section, body.mod-theme-solar .mod-card, body.mod-theme-solar .stat-block, body.mod-theme-solar .stat-hero__card, body.mod-theme-solar .playlist-hero, body.mod-theme-solar .now-playing__art { border-color: rgba(255,176,0,.22) !important; box-shadow: 0 20px 56px rgba(8,4,0,.44), inset 0 1px 0 rgba(255,255,255,.035) !important; }\nbody.mod-theme-solar .card:hover .card__art { border-color: rgba(255,209,102,.7) !important; box-shadow: 0 0 0 1px rgba(255,176,0,.2), 0 24px 66px rgba(8,4,0,.48) !important; }\nbody.mod-theme-solar .card__title, body.mod-theme-solar .track__title { color: #fff5dc !important; }\nbody.mod-theme-solar .card__sub, body.mod-theme-solar .track__artist, body.mod-theme-solar .muted { color: #d7ba88 !important; }\nbody.mod-theme-solar .btn { border-color: rgba(255,176,0,.3) !important; color: #ffdf9e !important; }\nbody.mod-theme-solar .btn:hover { background: rgba(255,176,0,.12) !important; color: #fff !important; }\nbody.mod-theme-solar .btn--primary, body.mod-theme-solar .chip.is-active { background: #ffb000 !important; border-color: #ffb000 !important; color: #241400 !important; }\nbody.mod-theme-solar .input, body.mod-theme-solar input, body.mod-theme-solar textarea, body.mod-theme-solar select { background: rgba(255,176,0,.055) !important; border-color: rgba(255,176,0,.2) !important; color: #fff5dc !important; }\nbody.mod-theme-solar .result-best, body.mod-theme-solar .wave-hero { border-color: rgba(255,176,0,.22) !important; background: radial-gradient(540px 280px at 86% 0%, rgba(255,176,0,.14), transparent 62%) !important; }\nbody.mod-theme-solar .player__progress, body.mod-theme-solar .seek__fill { background: #ffb000 !important; }",
+  "studio": {
+    "version": 1,
+    "template": "theme",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

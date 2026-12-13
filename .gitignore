@@ -4,6 +4,7 @@ node_modules/
 # Сборки и релизы
 dist/
 dist-linux/
+dist-mac/
 release/
 build/win-unpacked/
 *.exe

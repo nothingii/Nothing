@@ -1,0 +1,37 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "sakura",
+  "name": "Sakura Drift",
+  "description": "Тихая сакура на тёмном шёлке: розовые лепестки, мягкое свечение и спокойные пурпурные тени.",
+  "theme": {
+    "vars": {
+      "--accent": "#ff8fb7",
+      "--accent-2": "#ffc2d4",
+      "--accent-rgb": "255,143,183",
+      "--accent-ink": "#2a0d18",
+      "--bg": "#160a12",
+      "--bg-2": "#1e0e18",
+      "--text": "#fff0f6",
+      "--muted": "#d2a5b8",
+      "--dim": "#9a6f83",
+      "--line": "rgba(255,143,183,.16)",
+      "--line-strong": "rgba(255,143,183,.34)",
+      "--panel": "rgba(34,15,27,.78)",
+      "--panel-2": "rgba(41,18,33,.9)",
+      "--panel-solid": "#21101b",
+      "--field": "rgba(255,143,183,.07)",
+      "--nothing-red": "#ff8fb7",
+      "--nothing-red-rgb": "255,143,183",
+      "--nothing-grid": "rgba(255,143,183,.12)"
+    }
+  },
+  "css": "body.mod-theme-sakura { background: #160a12 !important; color: #fff0f6 !important; }\nbody.mod-theme-sakura .backdrop { background: #160a12 !important; }\nbody.mod-theme-sakura .backdrop__image { background: radial-gradient(760px 560px at 18% -8%, rgba(255,143,183,.2), transparent 62%), radial-gradient(900px 680px at 92% 18%, rgba(168,85,247,.12), transparent 64%), linear-gradient(165deg,#24101d,#120810 64%,#1a0b16) !important; opacity: 1 !important; filter: none !important; transform: none !important; }\nbody.mod-theme-sakura .backdrop::before { background-image: radial-gradient(circle, rgba(255,194,212,.2) 0 1px, transparent 1.5px) !important; background-size: 26px 26px !important; opacity: .42 !important; animation: none !important; }\nbody.mod-theme-sakura .backdrop::after { background: radial-gradient(ellipse at 50% 120%, rgba(255,143,183,.16), transparent 58%) !important; }\nbody.mod-theme-sakura .backdrop__orb--a { background: rgba(255,143,183,.17) !important; filter: blur(90px) !important; }\nbody.mod-theme-sakura .backdrop__orb--b { background: rgba(168,85,247,.13) !important; filter: blur(110px) !important; }\nbody.mod-theme-sakura .backdrop__shade { background: linear-gradient(180deg,rgba(22,10,18,.12),rgba(22,10,18,.5)) !important; }\nbody.mod-theme-sakura .titlebar, body.mod-theme-sakura .sidebar, body.mod-theme-sakura .player { background: rgba(24,10,19,.88) !important; border-color: rgba(255,143,183,.18) !important; }\nbody.mod-theme-sakura .titlebar__brand, body.mod-theme-sakura .sidebar__brand, body.mod-theme-sakura .page-title, body.mod-theme-sakura .section-title, body.mod-theme-sakura .now-playing__title { color: #fff0f6 !important; text-shadow: 0 0 26px rgba(255,143,183,.22); }\nbody.mod-theme-sakura .brand-dot { background: #ff8fb7 !important; box-shadow: 0 0 12px rgba(255,143,183,.8) !important; }\nbody.mod-theme-sakura .nav-item { color: #c79aae !important; }\nbody.mod-theme-sakura .nav-item:hover { background: rgba(255,143,183,.08) !important; color: #fff0f6 !important; }\nbody.mod-theme-sakura .nav-item.is-active { background: rgba(255,143,183,.16) !important; color: #fff0f6 !important; box-shadow: inset 0 0 0 1px rgba(255,143,183,.24) !important; }\nbody.mod-theme-sakura .side-link, body.mod-theme-sakura .sidebar__label, body.mod-theme-sakura .user-card__sub { color: #a97d90 !important; }\nbody.mod-theme-sakura .card__art, body.mod-theme-sakura .panel, body.mod-theme-sakura .settings-section, body.mod-theme-sakura .mod-card, body.mod-theme-sakura .stat-block, body.mod-theme-sakura .stat-hero__card, body.mod-theme-sakura .playlist-hero, body.mod-theme-sakura .now-playing__art { border-color: rgba(255,143,183,.22) !important; box-shadow: 0 20px 60px rgba(13,4,10,.46), inset 0 1px 0 rgba(255,255,255,.035) !important; }\nbody.mod-theme-sakura .card:hover .card__art { border-color: rgba(255,194,212,.68) !important; box-shadow: 0 0 0 1px rgba(255,143,183,.22), 0 24px 70px rgba(13,4,10,.5) !important; }\nbody.mod-theme-sakura .card__title, body.mod-theme-sakura .track__title { color: #fff0f6 !important; }\nbody.mod-theme-sakura .card__sub, body.mod-theme-sakura .track__artist, body.mod-theme-sakura .muted { color: #d2a5b8 !important; }\nbody.mod-theme-sakura .btn { border-color: rgba(255,143,183,.3) !important; color: #ffd7e5 !important; }\nbody.mod-theme-sakura .btn:hover { background: rgba(255,143,183,.12) !important; color: #fff !important; }\nbody.mod-theme-sakura .btn--primary, body.mod-theme-sakura .chip.is-active { background: #ff8fb7 !important; border-color: #ff8fb7 !important; color: #2a0d18 !important; }\nbody.mod-theme-sakura .input, body.mod-theme-sakura input, body.mod-theme-sakura textarea, body.mod-theme-sakura select { background: rgba(255,143,183,.055) !important; border-color: rgba(255,143,183,.2) !important; color: #fff0f6 !important; }\nbody.mod-theme-sakura .result-best, body.mod-theme-sakura .wave-hero { border-color: rgba(255,143,183,.22) !important; background: radial-gradient(560px 280px at 88% 0%, rgba(255,143,183,.12), transparent 62%) !important; }\nbody.mod-theme-sakura .player__progress, body.mod-theme-sakura .seek__fill { background: #ff8fb7 !important; }",
+  "studio": {
+    "version": 1,
+    "template": "theme",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

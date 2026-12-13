@@ -1,0 +1,37 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "hologram",
+  "name": "Hologram",
+  "description": "Иридесцентная голограмма: бирюзово-фиолетовые переливы, тонкая сетка и стеклянные грани Nothing OS.",
+  "theme": {
+    "vars": {
+      "--accent": "#66f6ff",
+      "--accent-2": "#b478ff",
+      "--accent-rgb": "102,246,255",
+      "--accent-ink": "#041018",
+      "--bg": "#050a12",
+      "--bg-2": "#0a1020",
+      "--text": "#eafcff",
+      "--muted": "#91b5c8",
+      "--dim": "#5d7e93",
+      "--line": "rgba(102,246,255,.16)",
+      "--line-strong": "rgba(180,120,255,.34)",
+      "--panel": "rgba(8,17,30,.74)",
+      "--panel-2": "rgba(12,23,42,.9)",
+      "--panel-solid": "#0a1222",
+      "--field": "rgba(102,246,255,.06)",
+      "--nothing-red": "#66f6ff",
+      "--nothing-red-rgb": "102,246,255",
+      "--nothing-grid": "rgba(102,246,255,.12)"
+    }
+  },
+  "css": "body.mod-theme-hologram { background: #050a12 !important; color: #eafcff !important; }\nbody.mod-theme-hologram .backdrop { background: #050a12 !important; }\nbody.mod-theme-hologram .backdrop__image { background: conic-gradient(from 210deg at 68% 16%, rgba(102,246,255,.18), rgba(180,120,255,.16), rgba(255,143,183,.09), rgba(102,246,255,.18)), linear-gradient(160deg,#071120,#05070d 60%,#0b0a18) !important; opacity: 1 !important; filter: saturate(1.12) !important; transform: none !important; }\nbody.mod-theme-hologram .backdrop::before { background-image: linear-gradient(rgba(102,246,255,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(180,120,255,.075) 1px, transparent 1px) !important; background-size: 34px 34px !important; opacity: .5 !important; animation: none !important; mask-image: radial-gradient(ellipse at 60% 16%,#000 10%,transparent 78%) !important; -webkit-mask-image: radial-gradient(ellipse at 60% 16%,#000 10%,transparent 78%) !important; }\nbody.mod-theme-hologram .backdrop::after { background: radial-gradient(ellipse at 74% 8%, rgba(102,246,255,.18), transparent 48%), radial-gradient(ellipse at 30% 82%, rgba(180,120,255,.13), transparent 52%) !important; }\nbody.mod-theme-hologram .backdrop__noise { opacity: .28 !important; mix-blend-mode: screen !important; }\nbody.mod-theme-hologram .backdrop__shade { background: linear-gradient(180deg,rgba(5,10,18,.18),rgba(5,10,18,.58)) !important; }\nbody.mod-theme-hologram .titlebar, body.mod-theme-hologram .sidebar, body.mod-theme-hologram .player { background: rgba(6,12,23,.86) !important; border-color: rgba(102,246,255,.18) !important; backdrop-filter: blur(18px) saturate(1.2) !important; }\nbody.mod-theme-hologram .titlebar { position: relative; }\nbody.mod-theme-hologram .titlebar::after { content: \"\"; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; background: linear-gradient(90deg, transparent, #66f6ff, #b478ff, transparent); opacity: .72; }\nbody.mod-theme-hologram .titlebar__brand, body.mod-theme-hologram .sidebar__brand { color: #eafcff !important; }\nbody.mod-theme-hologram .brand-dot { background: #b478ff !important; box-shadow: 0 0 14px rgba(180,120,255,.9) !important; }\nbody.mod-theme-hologram .nav-item { color: #8eafc2 !important; }\nbody.mod-theme-hologram .nav-item:hover { background: rgba(102,246,255,.08) !important; color: #eafcff !important; }\nbody.mod-theme-hologram .nav-item.is-active { background: linear-gradient(90deg, rgba(102,246,255,.18), rgba(180,120,255,.1)) !important; color: #fff !important; box-shadow: inset 2px 0 0 #66f6ff, 0 0 26px rgba(102,246,255,.08) !important; }\nbody.mod-theme-hologram .side-link, body.mod-theme-hologram .sidebar__label, body.mod-theme-hologram .user-card__sub { color: #688a9e !important; }\nbody.mod-theme-hologram .page-title, body.mod-theme-hologram .section-title, body.mod-theme-hologram .greeting__hello, body.mod-theme-hologram .now-playing__title { color: #eafcff !important; text-shadow: 0 0 30px rgba(102,246,255,.22); }\nbody.mod-theme-hologram .card__art, body.mod-theme-hologram .panel, body.mod-theme-hologram .settings-section, body.mod-theme-hologram .mod-card, body.mod-theme-hologram .stat-block, body.mod-theme-hologram .stat-hero__card, body.mod-theme-hologram .playlist-hero, body.mod-theme-hologram .now-playing__art { border-color: rgba(102,246,255,.24) !important; box-shadow: 0 20px 62px rgba(0,4,12,.44), inset 0 1px 0 rgba(255,255,255,.06) !important; }\nbody.mod-theme-hologram .card:hover .card__art { border-color: rgba(180,120,255,.7) !important; box-shadow: 0 0 0 1px rgba(102,246,255,.28), 0 0 38px rgba(180,120,255,.13), 0 24px 70px rgba(0,4,12,.5) !important; }\nbody.mod-theme-hologram .card__title, body.mod-theme-hologram .track__title { color: #eafcff !important; }\nbody.mod-theme-hologram .card__sub, body.mod-theme-hologram .track__artist, body.mod-theme-hologram .muted { color: #91b5c8 !important; }\nbody.mod-theme-hologram .btn { border-color: rgba(102,246,255,.28) !important; color: #d4fbff !important; }\nbody.mod-theme-hologram .btn:hover { background: rgba(102,246,255,.11) !important; color: #fff !important; }\nbody.mod-theme-hologram .btn--primary, body.mod-theme-hologram .chip.is-active { background: linear-gradient(110deg,#66f6ff,#b478ff) !important; border-color: transparent !important; color: #041018 !important; }\nbody.mod-theme-hologram .input, body.mod-theme-hologram input, body.mod-theme-hologram textarea, body.mod-theme-hologram select { background: rgba(102,246,255,.05) !important; border-color: rgba(102,246,255,.19) !important; color: #eafcff !important; }\nbody.mod-theme-hologram .result-best, body.mod-theme-hologram .wave-hero { border-color: rgba(180,120,255,.28) !important; background: radial-gradient(520px 260px at 84% 0%, rgba(102,246,255,.12), transparent 58%), radial-gradient(440px 260px at 16% 100%, rgba(180,120,255,.1), transparent 58%) !important; }\nbody.mod-theme-hologram .player__progress, body.mod-theme-hologram .seek__fill { background: linear-gradient(90deg,#66f6ff,#b478ff) !important; }",
+  "studio": {
+    "version": 1,
+    "template": "theme",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "glass",
+  "name": "Glass Stack",
+  "description": "Многослойное стекло Nothing OS: полупрозрачные панели, глубокая прозрачность и тонкие световые грани.",
+  "theme": {
+    "vars": {
+      "--radius": "18px",
+      "--radius-sm": "12px",
+      "--radius-lg": "24px"
+    }
+  },
+  "css": "body.mod-theme-glass .backdrop__image { filter: saturate(1.15) brightness(.9) !important; }\nbody.mod-theme-glass .titlebar, body.mod-theme-glass .sidebar, body.mod-theme-glass .player { background: rgba(12,12,16,.48) !important; backdrop-filter: blur(24px) saturate(1.45) !important; -webkit-backdrop-filter: blur(24px) saturate(1.45) !important; border-color: rgba(255,255,255,.13) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 22px 60px rgba(0,0,0,.3) !important; }\nbody.mod-theme-glass .player { border-top-color: rgba(255,255,255,.14) !important; }\nbody.mod-theme-glass .card__art, body.mod-theme-glass .panel, body.mod-theme-glass .settings-section, body.mod-theme-glass .mod-card, body.mod-theme-glass .stat-block, body.mod-theme-glass .stat-hero__card, body.mod-theme-glass .playlist-hero, body.mod-theme-glass .now-playing__art, body.mod-theme-glass .track { background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018) 48%, rgba(255,255,255,.045)) !important; border-color: rgba(255,255,255,.14) !important; backdrop-filter: blur(18px) saturate(1.35) !important; -webkit-backdrop-filter: blur(18px) saturate(1.35) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.11), 0 18px 46px rgba(0,0,0,.28) !important; }\nbody.mod-theme-glass .card__art { border-radius: 18px !important; }\nbody.mod-theme-glass .card:hover .card__art { border-color: rgba(255,255,255,.32) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 1px rgba(255,255,255,.08), 0 24px 64px rgba(0,0,0,.34) !important; }\nbody.mod-theme-glass .modal, body.mod-theme-glass .queue-panel, body.mod-theme-glass .now-playing__panel, body.mod-theme-glass .palette { background: rgba(14,14,18,.76) !important; backdrop-filter: blur(30px) saturate(1.4) !important; -webkit-backdrop-filter: blur(30px) saturate(1.4) !important; border-color: rgba(255,255,255,.14) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 100px rgba(0,0,0,.5) !important; }\nbody.mod-theme-glass .input, body.mod-theme-glass textarea, body.mod-theme-glass select { background: rgba(255,255,255,.055) !important; border-color: rgba(255,255,255,.13) !important; }\nbody.mod-theme-glass .btn { border-color: rgba(255,255,255,.17) !important; background: rgba(255,255,255,.035) !important; backdrop-filter: blur(10px) !important; }\nbody.mod-theme-glass .btn:hover { background: rgba(255,255,255,.09) !important; border-color: rgba(255,255,255,.3) !important; }\nbody.mod-theme-glass .nav-item.is-active { background: rgba(255,255,255,.12) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.13) !important; }\nbody.mod-theme-glass .sidebar__search { background: rgba(255,255,255,.055) !important; border-color: rgba(255,255,255,.1) !important; }\nbody.mod-theme-glass .chip { background: rgba(255,255,255,.055) !important; border-color: rgba(255,255,255,.1) !important; }",
+  "studio": {
+    "version": 1,
+    "template": "style",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

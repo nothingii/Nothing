@@ -1,0 +1,20 @@
+{
+  "format": "nothing-mod",
+  "version": "1.0.0",
+  "author": "Nothing",
+  "features": {},
+  "id": "focus",
+  "name": "Focus",
+  "description": "Режим сосредоточения: приглушает всё второстепенное, оставляя в центре трек, обложку и управление.",
+  "theme": {
+    "vars": {
+      "--radius": "14px"
+    }
+  },
+  "css": "body.mod-theme-focus .backdrop__image { filter: saturate(.72) brightness(.68) !important; }\nbody.mod-theme-focus .backdrop::before { opacity: .25 !important; animation: none !important; }\nbody.mod-theme-focus .backdrop__orb { opacity: .25 !important; animation: none !important; }\nbody.mod-theme-focus .titlebar, body.mod-theme-focus .player { background: rgba(5,5,7,.94) !important; border-color: rgba(255,255,255,.1) !important; }\nbody.mod-theme-focus .sidebar { background: rgba(6,6,8,.88) !important; opacity: .52; transition: opacity .28s ease !important; }\nbody.mod-theme-focus .sidebar:hover, body.mod-theme-focus .sidebar:focus-within { opacity: 1; }\nbody.mod-theme-focus .sidebar__label, body.mod-theme-focus .sidebar__footer, body.mod-theme-focus .user-card__sub { opacity: .62; }\nbody.mod-theme-focus .nav-item { color: rgba(255,255,255,.52) !important; }\nbody.mod-theme-focus .nav-item:hover { color: #fff !important; background: rgba(255,255,255,.06) !important; }\nbody.mod-theme-focus .nav-item.is-active { background: rgba(215,25,33,.16) !important; color: #fff !important; box-shadow: inset 2px 0 0 var(--nothing-red) !important; }\nbody.mod-theme-focus .page { max-width: 1280px; margin-left: auto; margin-right: auto; }\nbody.mod-theme-focus .page-title { letter-spacing: .015em; }\nbody.mod-theme-focus .card__sub, body.mod-theme-focus .track__artist, body.mod-theme-focus .card__meta, body.mod-theme-focus .section__meta, body.mod-theme-focus .muted { opacity: .64; }\nbody.mod-theme-focus .card__art { filter: saturate(.82); transition: filter .3s ease, transform .3s ease, border-color .3s ease !important; }\nbody.mod-theme-focus .card:hover .card__art { filter: saturate(1.08); border-color: rgba(255,255,255,.28) !important; }\nbody.mod-theme-focus .shelf__row { grid-auto-columns: 168px !important; }\nbody.mod-theme-focus .player { box-shadow: 0 -22px 70px rgba(0,0,0,.42) !important; }\nbody.mod-theme-focus .player::before { content: \"\"; position: absolute; left: 0; right: 0; top: -1px; height: 1px; background: linear-gradient(90deg, transparent 8%, rgba(215,25,33,.7), transparent 92%); pointer-events: none; }\nbody.mod-theme-focus .player__title { font-size: 14.5px !important; letter-spacing: .01em; }\nbody.mod-theme-focus .glyph-viz { opacity: .62; }\nbody.mod-theme-focus .card__play { background: rgba(5,5,7,.82) !important; border-color: rgba(255,255,255,.26) !important; }\nbody.mod-theme-focus .settings-section, body.mod-theme-focus .panel { border-color: rgba(255,255,255,.08) !important; box-shadow: none !important; }\nbody.mod-theme-focus .now-playing__art { box-shadow: 0 40px 120px rgba(0,0,0,.56) !important; }\nbody.mod-theme-focus .chip:not(.is-active) { opacity: .7; }",
+  "studio": {
+    "version": 1,
+    "template": "style",
+    "generator": "Nothing Mod Studio 1.0.0"
+  }
+}

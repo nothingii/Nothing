@@ -1,0 +1,212 @@
+name: Build release assets
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag (v1.2.0 or studio-v1.0.0)"
+        required: true
+        type: string
+      targets:
+        description: "Which assets to build"
+        required: true
+        default: app
+        type: choice
+        options:
+          - app
+          - studio
+  push:
+    tags:
+      - 'v*'
+      - 'studio-v*'
+
+permissions:
+  contents: write
+
+env:
+  CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+jobs:
+  app-macos:
+    name: Nothing macOS ${{ matrix.arch }}
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.targets == 'app') ||
+      (github.event_name == 'push' && startsWith(github.ref_name, 'v'))
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - x64
+          - arm64
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Nothing dependencies
+        run: npm ci
+
+      - name: Build Nothing macOS (${{ matrix.arch }})
+        run: npx electron-builder --mac zip dmg --${{ matrix.arch }} --publish never --config.directories.output=dist-mac
+
+      - name: Upload Nothing macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nothing-macos-${{ matrix.arch }}
+          path: |
+            dist-mac/*.zip
+            dist-mac/*.dmg
+          if-no-files-found: error
+
+      - name: Attach Nothing macOS files to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Nothing macOS build"
+          gh release upload "$RELEASE_TAG" dist-mac/*.zip dist-mac/*.dmg --repo "$GITHUB_REPOSITORY" --clobber
+
+  app-linux:
+    name: Nothing Linux x64
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.targets == 'app') ||
+      (github.event_name == 'push' && startsWith(github.ref_name, 'v'))
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Linux packaging tools
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools rpm
+
+      - name: Install Nothing dependencies
+        run: npm ci
+
+      - name: Build Nothing Linux (tar.gz, deb, AppImage)
+        run: npx electron-builder --linux --x64 --publish never --config.directories.output=dist-linux
+
+      - name: Upload Nothing Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: nothing-linux-x64
+          path: dist-linux/*
+          if-no-files-found: error
+
+      - name: Attach Nothing Linux packages to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Nothing Linux build"
+          gh release upload "$RELEASE_TAG" dist-linux/* --repo "$GITHUB_REPOSITORY" --clobber
+
+  studio-macos:
+    name: Studio macOS ${{ matrix.arch }}
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.targets == 'studio') ||
+      (github.event_name == 'push' && startsWith(github.ref_name, 'studio-v'))
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - x64
+          - arm64
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Install Mod Studio dependencies
+        working-directory: studio
+        run: npm ci --no-audit --no-fund
+
+      - name: Build Mod Studio macOS (${{ matrix.arch }})
+        working-directory: studio
+        run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never --config.directories.output=dist-mac
+
+      - name: Upload Mod Studio macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-macos-${{ matrix.arch }}
+          path: studio/dist-mac/*.dmg
+          if-no-files-found: error
+
+      - name: Attach Mod Studio dmg to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Nothing Mod Studio build"
+          gh release upload "$RELEASE_TAG" studio/dist-mac/*.dmg --repo "$GITHUB_REPOSITORY" --clobber
+
+  studio-linux:
+    name: Studio Linux x64
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.targets == 'studio') ||
+      (github.event_name == 'push' && startsWith(github.ref_name, 'studio-v'))
+    runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: studio/package-lock.json
+
+      - name: Install Linux packaging tools
+        run: sudo apt-get update && sudo apt-get install -y libarchive-tools rpm
+
+      - name: Install Mod Studio dependencies
+        working-directory: studio
+        run: npm ci --no-audit --no-fund
+
+      - name: Build Mod Studio Linux (tar.gz, deb, AppImage)
+        working-directory: studio
+        run: npx electron-builder --linux --x64 --publish never --config.directories.output=dist-linux
+
+      - name: Upload Mod Studio Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-linux-x64
+          path: studio/dist-linux/*
+          if-no-files-found: error
+
+      - name: Attach Mod Studio Linux packages to release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Nothing Mod Studio Linux build"
+          gh release upload "$RELEASE_TAG" studio/dist-linux/* --repo "$GITHUB_REPOSITORY" --clobber

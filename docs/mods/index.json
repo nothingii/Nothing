@@ -115,5 +115,68 @@
     "description": "Типографический мод: точечный Doto в заголовках, верхний регистр и широкие трекинги. Интерфейс как обложка альбома.",
     "file": "mods/dot-display.vmod",
     "type": "style"
+  },
+  {
+    "id": "blueprint",
+    "name": "Blueprint",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Инженерный чертёж Nothing: тёмно-синие поверхности, миллиметровая сетка, белые линии и голубой акцент.",
+    "file": "mods/blueprint.vmod",
+    "type": "theme"
+  },
+  {
+    "id": "sakura",
+    "name": "Sakura Drift",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Тихая сакура на тёмном шёлке: розовые лепестки, мягкое свечение и спокойные пурпурные тени.",
+    "file": "mods/sakura.vmod",
+    "type": "theme"
+  },
+  {
+    "id": "solar",
+    "name": "Solar Flare",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Тёплая солнечная тема: янтарный свет, глубокий графит и мягкие оранжевые блики на каждом экране.",
+    "file": "mods/solar.vmod",
+    "type": "theme"
+  },
+  {
+    "id": "hologram",
+    "name": "Hologram",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Иридесцентная голограмма: бирюзово-фиолетовые переливы, тонкая сетка и стеклянные грани Nothing OS.",
+    "file": "mods/hologram.vmod",
+    "type": "theme"
+  },
+  {
+    "id": "glass",
+    "name": "Glass Stack",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Многослойное стекло Nothing OS: полупрозрачные панели, глубокая прозрачность и тонкие световые грани.",
+    "file": "mods/glass.vmod",
+    "type": "style"
+  },
+  {
+    "id": "focus",
+    "name": "Focus",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Режим сосредоточения: приглушает всё второстепенное, оставляя в центре трек, обложку и управление.",
+    "file": "mods/focus.vmod",
+    "type": "style"
+  },
+  {
+    "id": "glyph-rail",
+    "name": "Glyph Rail",
+    "version": "1.0.0",
+    "author": "Nothing",
+    "description": "Светодиодная рейка в духе Glyph: пульсирующая точечная линия вдоль интерфейса и акцентные грани карточек.",
+    "file": "mods/glyph-rail.vmod",
+    "type": "style"
   }
 ]
