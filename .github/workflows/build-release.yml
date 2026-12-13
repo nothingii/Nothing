@@ -15,6 +15,8 @@ on:
         options:
           - app
           - studio
+          - app-linux
+          - studio-linux
   push:
     tags:
       - 'v*'
@@ -78,7 +80,7 @@ jobs:
   app-linux:
     name: Nothing Linux x64
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.targets == 'app') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.targets == 'app' || inputs.targets == 'app-linux')) ||
       (github.event_name == 'push' && startsWith(github.ref_name, 'v'))
     runs-on: ubuntu-latest
     env:
@@ -107,7 +109,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nothing-linux-x64
-          path: dist-linux/*
+          path: |
+            dist-linux/*.tar.gz
+            dist-linux/*.deb
+            dist-linux/*.AppImage
           if-no-files-found: error
 
       - name: Attach Nothing Linux packages to release
@@ -116,7 +121,7 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Nothing Linux build"
-          gh release upload "$RELEASE_TAG" dist-linux/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE_TAG" dist-linux/*.tar.gz dist-linux/*.deb dist-linux/*.AppImage --repo "$GITHUB_REPOSITORY" --clobber
 
   studio-macos:
     name: Studio macOS ${{ matrix.arch }}
@@ -169,7 +174,7 @@ jobs:
   studio-linux:
     name: Studio Linux x64
     if: >-
-      (github.event_name == 'workflow_dispatch' && inputs.targets == 'studio') ||
+      (github.event_name == 'workflow_dispatch' && (inputs.targets == 'studio' || inputs.targets == 'studio-linux')) ||
       (github.event_name == 'push' && startsWith(github.ref_name, 'studio-v'))
     runs-on: ubuntu-latest
     env:
@@ -200,7 +205,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: studio-linux-x64
-          path: studio/dist-linux/*
+          path: |
+            studio/dist-linux/*.tar.gz
+            studio/dist-linux/*.deb
+            studio/dist-linux/*.AppImage
           if-no-files-found: error
 
       - name: Attach Mod Studio Linux packages to release
@@ -209,4 +217,4 @@ jobs:
         run: |
           gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
             || gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title "$RELEASE_TAG" --notes "Nothing Mod Studio Linux build"
-          gh release upload "$RELEASE_TAG" studio/dist-linux/* --repo "$GITHUB_REPOSITORY" --clobber
+          gh release upload "$RELEASE_TAG" studio/dist-linux/*.tar.gz studio/dist-linux/*.deb studio/dist-linux/*.AppImage --repo "$GITHUB_REPOSITORY" --clobber
