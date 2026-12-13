@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070709">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Вход · Nothing Admin</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <main id="login-view" class="login" hidden>
+    <section class="login__card" aria-labelledby="login-title">
+      <div class="brand brand--lg">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__name">NOTHING</span>
+        <span class="brand__tag">ADMIN</span>
+      </div>
+      <h1 id="login-title" class="login__title">Панель аккаунтов</h1>
+      <p class="login__lead">Локальный доступ владельца. Пароли хранятся только как scrypt-хэш и никогда не отображаются.</p>
+
+      <form id="login-form" class="login__form" novalidate>
+        <fieldset class="source-picker" id="source-picker">
+          <legend class="field__label">База данных</legend>
+          <p class="source-picker__empty" id="sources-empty" hidden>Базы не найдены. Запустите панель с параметром <code>--data</code>.</p>
+        </fieldset>
+
+        <label class="field">
+          <span class="field__label">Логин владельца</span>
+          <input id="login-name" name="login" type="text" value="volna" autocomplete="username" spellcheck="false" required>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Пароль</span>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+        </label>
+
+        <p class="form-error" id="login-error" role="alert" hidden></p>
+
+        <button class="btn btn--accent btn--wide" id="login-submit" type="submit">Войти в панель</button>
+      </form>
+
+      <p class="login__hint">Доступ только с этого компьютера · 127.0.0.1 · сессия 12 часов</p>
+    </section>
+  </main>
+
+  <div id="app-view" class="app" hidden>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true"></span>
+          <span class="brand__name">NOTHING</span>
+          <span class="brand__tag">ADMIN</span>
+        </div>
+
+        <div class="topbar__source">
+          <span class="topbar__source-label" id="source-label">База</span>
+          <span class="topbar__owner" id="owner-label"></span>
+        </div>
+
+        <div class="topbar__actions">
+          <span class="pill" id="lock-pill" title="Статус приложения Nothing">
+            <span class="pill__dot"></span>
+            <span id="lock-pill-text">Проверка…</span>
+          </span>
+          <button class="btn btn--icon" id="refresh-btn" type="button" title="Обновить данные" aria-label="Обновить данные">
+            <span class="icon" data-icon="refresh"></span>
+          </button>
+          <div class="export-group" role="group" aria-label="Экспорт аккаунтов">
+            <button class="btn btn--sm" id="export-csv" type="button" title="Экспорт CSV по текущему фильтру">
+              <span class="icon" data-icon="download"></span> CSV
+            </button>
+            <button class="btn btn--sm" id="export-json" type="button" title="Экспорт JSON по текущему фильтру">
+              <span class="icon" data-icon="download"></span> JSON
+            </button>
+          </div>
+          <button class="btn btn--icon" id="logout-btn" type="button" title="Выйти" aria-label="Выйти">
+            <span class="icon" data-icon="logout"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="lock-banner" class="banner banner--warn" role="status" hidden>
+      <span class="icon" data-icon="warn"></span>
+      <div>
+        <strong>Nothing сейчас запущена.</strong>
+        Просмотр и экспорт доступны, но менять пароли нельзя — закройте приложение, чтобы избежать конфликта записи в базу.
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="stats" id="stats" aria-label="Сводка по аккаунтам"></div>
+
+      <section class="panel" aria-labelledby="accounts-title">
+        <div class="panel__head">
+          <div>
+            <h2 class="panel__title" id="accounts-title">Аккаунты</h2>
+            <p class="panel__sub">Ники, e-mail, роли, активность и состояние паролей. Секреты не отображаются.</p>
+          </div>
+          <span class="counter" id="accounts-counter">—</span>
+        </div>
+
+        <div class="toolbar">
+          <div class="search">
+            <span class="icon" data-icon="search"></span>
+            <input id="search-input" type="search" placeholder="Ник, @логин, e-mail или ID" autocomplete="off" spellcheck="false" aria-label="Поиск аккаунтов">
+          </div>
+
+          <span class="select">
+            <select id="role-filter" aria-label="Фильтр по роли">
+              <option value="all">Все роли</option>
+              <option value="owner">Владельцы</option>
+              <option value="user">Пользователи</option>
+            </select>
+          </span>
+
+          <span class="select">
+            <select id="status-filter" aria-label="Фильтр по статусу">
+              <option value="all">Все статусы</option>
+              <option value="online">Онлайн</option>
+              <option value="offline">Офлайн</option>
+              <option value="banned">Заблокированы</option>
+              <option value="verified">Подтверждены</option>
+              <option value="unverified">Без галочки</option>
+              <option value="local">Локальный вход</option>
+              <option value="oauth">OAuth</option>
+              <option value="password">Пароль задан</option>
+              <option value="nopassword">Без пароля</option>
+            </select>
+          </span>
+
+          <span class="select">
+            <select id="sort-filter" aria-label="Сортировка">
+              <option value="created-desc">Сначала новые</option>
+              <option value="created-asc">Сначала старые</option>
+              <option value="login">По логину</option>
+              <option value="last-login">По последнему входу</option>
+              <option value="plays">По прослушиваниям</option>
+            </select>
+          </span>
+
+          <button class="btn btn--ghost btn--sm" id="reset-filters" type="button">Сбросить</button>
+        </div>
+
+        <div class="meta">
+          <span id="range-label">Загрузка…</span>
+          <span id="updated-label"></span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th scope="col">Аккаунт</th>
+                <th scope="col" class="col-email">E-mail</th>
+                <th scope="col" class="col-role">Роль</th>
+                <th scope="col" class="col-provider">Вход</th>
+                <th scope="col" class="col-status">Статус</th>
+                <th scope="col" class="col-password">Пароль</th>
+                <th scope="col" class="col-plays">Плейсы</th>
+                <th scope="col" class="col-created">Создан</th>
+                <th scope="col" class="col-chevron"><span class="sr-only">Открыть</span></th>
+              </tr>
+            </thead>
+            <tbody id="accounts-body">
+              <tr class="skeleton-row"><td colspan="9"><span class="skeleton"></span></td></tr>
+              <tr class="skeleton-row"><td colspan="9"><span class="skeleton"></span></td></tr>
+              <tr class="skeleton-row"><td colspan="9"><span class="skeleton"></span></td></tr>
+              <tr class="skeleton-row"><td colspan="9"><span class="skeleton"></span></td></tr>
+              <tr class="skeleton-row"><td colspan="9"><span class="skeleton"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="empty" id="accounts-empty" hidden>
+          <span class="empty__mark" aria-hidden="true"></span>
+          <h3>Ничего не найдено</h3>
+          <p>Измените запрос или сбросьте фильтры.</p>
+        </div>
+
+        <div class="load-line" id="load-line" aria-hidden="true"></div>
+      </section>
+
+      <footer class="footer">
+        <span>Nothing Admin Panel · локальный доступ владельца</span>
+        <span id="footer-source" class="footer__path"></span>
+      </footer>
+    </div>
+  </div>
+
+  <div class="drawer-layer" id="drawer-layer" hidden>
+    <div class="drawer-scrim" data-close-drawer></div>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" tabindex="-1">
+      <div class="drawer__inner" id="drawer-content"></div>
+    </aside>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>

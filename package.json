@@ -12,6 +12,7 @@
   "scripts": {
     "start": "electron .",
     "dev": "node server/dev.js",
+    "admin": "node admin/server.js",
     "icon": "node scripts/make-icon.js",
     "build": "electron-builder --win",
     "build:portable": "electron-builder --win portable",
