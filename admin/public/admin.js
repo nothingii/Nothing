@@ -308,6 +308,15 @@ function setLocked(locked) {
     const notice = $('#reset-locked-notice');
     if (notice) notice.hidden = !state.locked;
   }
+
+  for (const field of $$('[data-manage] input, [data-manage] textarea, [data-manage] select')) {
+    field.disabled = state.locked;
+  }
+  for (const button of $$('[data-manage] button')) {
+    button.disabled = state.locked || button.dataset.blocked === '1';
+  }
+  const manageNotice = $('[data-manage-locked]');
+  if (manageNotice) manageNotice.hidden = !state.locked;
 }
 
 /* ---------- login ---------- */
@@ -424,14 +433,15 @@ function rangeText(data) {
 }
 
 function renderStats(stats) {
-  const source = stats || { total: 0, online: 0, owners: 0, banned: 0, oauth: 0, verified: 0 };
+  const source = stats || { total: 0, online: 0, owners: 0, banned: 0, oauth: 0, verified: 0, pending: 0 };
   const cards = [
     ['Всего аккаунтов', source.total, 'accent'],
     ['Онлайн', source.online, 'ok'],
     ['Владельцы', source.owners, 'warn'],
     ['Заблокированы', source.banned, 'danger'],
     ['OAuth', source.oauth, 'info'],
-    ['Проверены', source.verified, 'ok']
+    ['Проверены', source.verified, 'ok'],
+    ['На проверке', source.pending, 'warn']
   ];
   dom.stats.innerHTML = cards.map(([label, value, tone]) => `
     <div class="stat stat--${tone}">
@@ -573,6 +583,207 @@ function formatSetting(value) {
   return String(value);
 }
 
+function actionButton(label, action, options = {}) {
+  const classes = ['btn', 'btn--sm'];
+  if (options.tone) classes.push(`btn--${options.tone}`);
+  const attrs = [
+    'type="button"',
+    `data-action="${esc(action)}"`,
+    options.disabled ? 'data-blocked="1" disabled' : '',
+    options.title ? `title="${esc(options.title)}"` : ''
+  ].filter(Boolean).join(' ');
+  return `<button class="${classes.join(' ')}" ${attrs}>${label}</button>`;
+}
+
+function managementSection(account) {
+  const mod = account.moderation || {};
+  const sessionOwner = state.session && state.session.owner;
+  const isSelf = Boolean(sessionOwner && sessionOwner.id === account.id);
+  const isOwner = account.role === 'owner';
+  const pending = mod.verificationStatus === 'pending';
+
+  const lockedNotice = `
+    <div class="notice notice--warn" data-manage-locked ${state.locked ? '' : 'hidden'}>
+      ${icon('warn')}
+      <span>Nothing запущена. Закройте приложение, чтобы управлять аккаунтом — иначе возможен конфликт записи.</span>
+    </div>`;
+
+  const banCard = isOwner ? `
+    <div class="manage-card">
+      <div class="manage-card__head">
+        <strong>Блокировка</strong>
+        ${badge('недоступно', 'muted')}
+      </div>
+      <p class="manage-note">Владельца нельзя заблокировать. Сначала снимите роль.</p>
+    </div>` : account.banned ? `
+    <div class="manage-card">
+      <div class="manage-card__head">
+        <strong>Блокировка</strong>
+        ${badge('заблокирован', 'banned', true)}
+      </div>
+      <p class="manage-note">${mod.banCreatedAt ? `Заблокирован ${esc(fmtDateTime(mod.banCreatedAt))}.` : 'Аккаунт заблокирован.'}${
+        mod.banReason ? ` Причина: ${esc(mod.banReason)}.` : ''
+      }</p>
+      <div class="manage-actions">
+        ${actionButton('Разблокировать', 'unban', { tone: 'ok' })}
+      </div>
+    </div>` : `
+    <div class="manage-card">
+      <div class="manage-card__head">
+        <strong>Блокировка</strong>
+        ${badge('активен', 'ok', true)}
+      </div>
+      <form class="manage-form" data-manage-form="ban">
+        <label class="field field--tight">
+          <span class="field__label">Причина (необязательно)</span>
+          <input name="reason" type="text" maxlength="240" autocomplete="off" spellcheck="false" placeholder="Например: спам">
+        </label>
+        <p class="manage-note">Блокировка сразу снимет все активные сессии.</p>
+        <div class="manage-actions">
+          <button class="btn btn--sm btn--danger" type="submit">Заблокировать аккаунт</button>
+        </div>
+      </form>
+    </div>`;
+
+  const verifyCard = `
+    <div class="manage-card">
+      <div class="manage-card__head">
+        <strong>Верификация</strong>
+        ${account.verified ? badge('галочка', 'verified') : badge('без галочки', 'muted')}
+      </div>
+      <p class="manage-note">Статус заявки: ${esc(verificationLabel(mod.verificationStatus))}.${
+        mod.verificationRequestedAt ? ` Запрошена ${esc(fmtDateTime(mod.verificationRequestedAt))}.` : ''
+      }</p>
+      <div class="manage-actions">
+        ${account.verified
+          ? actionButton('Снять галочку', 'unverify', {
+            tone: 'danger',
+            disabled: isOwner,
+            title: isOwner ? 'У владельца нельзя убрать верификацию' : ''
+          })
+          : actionButton('Выдать галочку', 'verify', { tone: 'ok' })}
+      </div>
+      ${pending ? `
+        <form class="manage-form" data-manage-form="verification">
+          <label class="field field--tight">
+            <span class="field__label">Комментарий к заявке${mod.verificationRequestType ? ` · ${esc(mod.verificationRequestType)}` : ''}</span>
+            <textarea name="note" rows="2" maxlength="240" placeholder="Необязательно"></textarea>
+          </label>
+          <div class="manage-actions">
+            <button class="btn btn--sm btn--ok" type="submit" name="decision" value="approve">Одобрить заявку</button>
+            <button class="btn btn--sm btn--danger" type="submit" name="decision" value="reject">Отклонить</button>
+          </div>
+        </form>` : '<p class="manage-note">Активной заявки нет.</p>'}
+    </div>`;
+
+  const roleCard = `
+    <div class="manage-card">
+      <div class="manage-card__head">
+        <strong>Роль и сессии</strong>
+        ${isOwner ? badge('владелец', 'owner') : badge('пользователь', 'muted')}
+      </div>
+      <div class="manage-actions">
+        ${isOwner
+          ? actionButton('Снять владельца', 'demote', {
+            tone: 'danger',
+            disabled: isSelf,
+            title: isSelf ? 'Нельзя менять роль текущего владельца панели' : ''
+          })
+          : actionButton('Сделать владельцем', 'promote', { tone: 'accent' })}
+        ${actionButton(`Снять сессии · ${fmtNumber(account.sessions.active)}`, 'revoke', {
+          disabled: account.sessions.active === 0,
+          title: account.sessions.active ? 'Разлогинить аккаунт на всех устройствах' : 'Активных сессий нет'
+        })}
+      </div>
+      <p class="manage-note">Роль «Владелец» даёт доступ к модерации Nothing. Снятие сессий разлогинит все устройства.</p>
+    </div>`;
+
+  return `
+    <section class="dsec" data-manage aria-label="Управление аккаунтом">
+      <div class="dsec__head">
+        <h3 class="dsec__title">Управление</h3>
+        <span class="dsec__hint">Все действия пишутся в аудит</span>
+      </div>
+      ${lockedNotice}
+      <div class="manage-grid">${banCard}${verifyCard}${roleCard}</div>
+
+      <h4 class="manage-title">Профиль</h4>
+      <form class="manage-form" data-manage-form="profile">
+        <div class="manage-fields">
+          <label class="field">
+            <span class="field__label">Ник</span>
+            <input name="name" type="text" maxlength="60" value="${esc(account.name || '')}" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label">Логин</span>
+            <input name="login" type="text" maxlength="32" value="${esc(account.login || '')}" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span class="field__label">Username</span>
+            <input name="username" type="text" maxlength="24" value="${esc(account.profile.username || '')}" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span class="field__label">E-mail</span>
+            <input name="email" type="email" maxlength="200" value="${esc(account.profile.email || '')}" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label">Статус</span>
+            <input name="status" type="text" maxlength="160" value="${esc(account.profile.status || '')}" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field__label">Дата рождения</span>
+            <input name="birthDate" type="date" value="${esc(account.profile.birthDate || '')}">
+          </label>
+          <label class="field">
+            <span class="field__label">Пол</span>
+            <select name="gender">
+              <option value=""${account.profile.gender ? '' : ' selected'}>Не указан</option>
+              <option value="male"${account.profile.gender === 'male' ? ' selected' : ''}>Мужской</option>
+              <option value="female"${account.profile.gender === 'female' ? ' selected' : ''}>Женский</option>
+              <option value="other"${account.profile.gender === 'other' ? ' selected' : ''}>Другой</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field__label">О себе</span>
+          <textarea name="bio" rows="3" maxlength="600">${esc(account.profile.bio || '')}</textarea>
+        </label>
+        <div class="manage-actions">
+          <button class="btn btn--sm btn--accent" type="submit">Сохранить профиль</button>
+        </div>
+      </form>
+
+      <h4 class="manage-title">Заметка модерации</h4>
+      <form class="manage-form" data-manage-form="note">
+        <label class="field">
+          <span class="field__label">Видна только в панели и модерации Nothing</span>
+          <textarea name="note" rows="2" maxlength="240" placeholder="Необязательно">${esc(mod.moderationNote || '')}</textarea>
+        </label>
+        <div class="manage-actions">
+          <button class="btn btn--sm" type="submit">Сохранить заметку</button>
+        </div>
+      </form>
+
+      <div class="manage-danger">
+        <div class="manage-card__head">
+          <strong>Удаление аккаунта</strong>
+          ${badge('необратимо', 'banned')}
+        </div>
+        <p class="manage-note">Удалятся профиль, сессии, библиотека, плейлисты, загрузки, сообщения, дружбы, публикации, лайки и комментарии.</p>
+        ${isOwner ? '<p class="manage-note">Аккаунт владельца удалить нельзя.</p>' : `
+          <form class="manage-form" data-manage-form="delete">
+            <label class="field field--tight">
+              <span class="field__label">Введите логин <b>@${esc(account.login)}</b> для подтверждения</span>
+              <input name="confirmLogin" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(account.login)}">
+            </label>
+            <div class="manage-actions">
+              <button class="btn btn--sm btn--danger" type="submit">Удалить аккаунт</button>
+            </div>
+          </form>`}
+      </div>
+    </section>`;
+}
+
 function renderDrawer(data) {
   const account = data.account;
   const source = data.source || (state.session && state.session.source) || {};
@@ -608,6 +819,8 @@ function renderDrawer(data) {
         ${fact('ID аккаунта', `<span class="fact__value--mono">${esc(account.id)}</span><button class="copy-btn" type="button" data-copy="${esc(account.id)}" aria-label="Скопировать ID">${icon('copy')}</button>`, 'fact--wide')}
       </div>
     </section>
+
+    ${managementSection(account)}
 
     <section class="dsec">
       <h3 class="dsec__title">Профиль</h3>
@@ -847,6 +1060,223 @@ function setBusy(button, busy) {
   button.disabled = busy;
 }
 
+/* ---------- account management ---------- */
+
+function replaceDrawerAccount(account) {
+  state.selected = account;
+  const scroll = dom.drawerContent.scrollTop;
+  renderDrawer({ account, source: state.session && state.session.source, locked: state.locked });
+  dom.drawerContent.scrollTop = scroll;
+}
+
+function applyManageResponse(response, message) {
+  if (response && response.account) {
+    if (state.session && state.session.owner && response.account.id === state.session.owner.id) {
+      state.session.owner.login = response.account.login;
+      dom.ownerLabel.textContent = `@${response.account.login}`;
+    }
+    replaceDrawerAccount(response.account);
+  }
+  toast(message, 'ok');
+  loadAccounts({ silent: true });
+}
+
+function manageError(error) {
+  if (error.status === 409) setLocked(true);
+  toast(error.message, 'error');
+}
+
+async function handleManageAction(action, button) {
+  if (state.locked) {
+    toast('Nothing запущена. Закройте приложение, чтобы управлять аккаунтами.', 'warn');
+    return;
+  }
+  const account = state.selected;
+  if (!account) return;
+  const id = encodeURIComponent(account.id);
+  const login = account.login;
+
+  let confirmation = '';
+  if (action === 'unban') confirmation = `Разблокировать @${login}?`;
+  if (action === 'unverify') confirmation = `Снять галочку с @${login}?`;
+  if (action === 'promote') confirmation = `Сделать @${login} владельцем? Аккаунт получит доступ к модерации Nothing.`;
+  if (action === 'demote') confirmation = `Снять роль владельца с @${login}?`;
+  if (action === 'revoke') confirmation = `Снять все сессии @${login} (${account.sessions.active})? Аккаунт разлогинится на всех устройствах.`;
+  if (confirmation && !window.confirm(confirmation)) return;
+
+  setBusy(button, true);
+  try {
+    let response = null;
+    let message = '';
+    if (action === 'unban') {
+      response = await api(`/api/accounts/${id}/unban`, { method: 'POST' });
+      message = `@${login} разблокирован`;
+    } else if (action === 'verify') {
+      response = await api(`/api/accounts/${id}/verify`, { method: 'POST', body: { verified: true } });
+      message = `Галочка выдана @${login}`;
+    } else if (action === 'unverify') {
+      response = await api(`/api/accounts/${id}/verify`, { method: 'POST', body: { verified: false } });
+      message = `Галочка снята с @${login}`;
+    } else if (action === 'promote' || action === 'demote') {
+      response = await api(`/api/accounts/${id}/role`, {
+        method: 'POST',
+        body: { role: action === 'promote' ? 'owner' : 'user' }
+      });
+      message = action === 'promote' ? `@${login} теперь владелец` : `@${login} теперь пользователь`;
+    } else if (action === 'revoke') {
+      response = await api(`/api/accounts/${id}/sessions/revoke`, { method: 'POST' });
+      message = `Снято сессий: ${fmtNumber(response.sessionsRevoked)}`;
+    } else {
+      throw new ApiError('Неизвестное действие', 400);
+    }
+    applyManageResponse(response, message);
+  } catch (error) {
+    manageError(error);
+  } finally {
+    setBusy(button, false);
+    if (state.locked) button.disabled = true;
+  }
+}
+
+async function submitBan(form) {
+  if (state.locked) return;
+  const account = state.selected;
+  if (!account) return;
+  const reason = String(form.querySelector('[name="reason"]').value || '').trim();
+  if (!window.confirm(`Заблокировать @${account.login}?${reason ? `\nПричина: ${reason}` : ''}\nВсе активные сессии будут сняты.`)) return;
+  const submit = form.querySelector('button[type="submit"]');
+  setBusy(submit, true);
+  try {
+    const response = await api(`/api/accounts/${encodeURIComponent(account.id)}/ban`, {
+      method: 'POST',
+      body: { reason }
+    });
+    applyManageResponse(response, `@${account.login} заблокирован`);
+  } catch (error) {
+    manageError(error);
+  } finally {
+    setBusy(submit, false);
+    if (state.locked) submit.disabled = true;
+  }
+}
+
+async function submitVerification(form, submitter) {
+  if (state.locked) return;
+  const account = state.selected;
+  if (!account) return;
+  const decision = submitter && submitter.value === 'reject' ? 'reject' : 'approve';
+  if (decision === 'reject' && !window.confirm(`Отклонить заявку на верификацию @${account.login}?`)) return;
+  const note = String(form.querySelector('[name="note"]').value || '').trim();
+  setBusy(submitter, true);
+  try {
+    const response = await api(`/api/accounts/${encodeURIComponent(account.id)}/verification`, {
+      method: 'POST',
+      body: { decision, note }
+    });
+    applyManageResponse(response, decision === 'approve' ? 'Заявка одобрена' : 'Заявка отклонена');
+  } catch (error) {
+    manageError(error);
+  } finally {
+    setBusy(submitter, false);
+    if (state.locked) submitter.disabled = true;
+  }
+}
+
+async function submitProfile(form) {
+  if (state.locked) return;
+  const account = state.selected;
+  if (!account) return;
+  const read = (name) => String((form.querySelector(`[name="${name}"]`) || {}).value || '').trim();
+  const profile = account.profile || {};
+  const payload = {};
+  const add = (key, next, current) => {
+    if (String(next) !== String(current == null ? '' : current)) payload[key] = next;
+  };
+  add('name', read('name'), account.name);
+  add('login', read('login'), account.login);
+  add('username', read('username'), profile.username);
+  add('email', read('email'), profile.email);
+  add('status', read('status'), profile.status);
+  add('birthDate', read('birthDate'), profile.birthDate);
+  add('gender', read('gender'), profile.gender);
+  add('bio', read('bio'), profile.bio);
+
+  if (!Object.keys(payload).length) {
+    toast('Изменений нет', 'warn');
+    return;
+  }
+  const submit = form.querySelector('button[type="submit"]');
+  setBusy(submit, true);
+  try {
+    const response = await api(`/api/accounts/${encodeURIComponent(account.id)}`, {
+      method: 'PATCH',
+      body: payload
+    });
+    applyManageResponse(response, `Профиль @${account.login} обновлён`);
+  } catch (error) {
+    manageError(error);
+  } finally {
+    setBusy(submit, false);
+    if (state.locked) submit.disabled = true;
+  }
+}
+
+async function submitNote(form) {
+  if (state.locked) return;
+  const account = state.selected;
+  if (!account) return;
+  const note = String(form.querySelector('[name="note"]').value || '').trim();
+  const submit = form.querySelector('button[type="submit"]');
+  setBusy(submit, true);
+  try {
+    const response = await api(`/api/accounts/${encodeURIComponent(account.id)}/note`, {
+      method: 'POST',
+      body: { note }
+    });
+    applyManageResponse(response, note ? 'Заметка сохранена' : 'Заметка очищена');
+  } catch (error) {
+    manageError(error);
+  } finally {
+    setBusy(submit, false);
+    if (state.locked) submit.disabled = true;
+  }
+}
+
+async function submitDelete(form) {
+  if (state.locked) return;
+  const account = state.selected;
+  if (!account) return;
+  const input = form.querySelector('[name="confirmLogin"]');
+  const confirmLogin = String(input.value || '').trim();
+  if (!confirmLogin) {
+    toast(`Введите логин @${account.login} для подтверждения`, 'warn');
+    input.focus();
+    return;
+  }
+  if (confirmLogin.toLowerCase() !== account.login.toLowerCase()) {
+    toast('Логин не совпадает', 'error');
+    input.focus();
+    input.select();
+    return;
+  }
+  if (!window.confirm(`Удалить @${account.login} навсегда? Это действие необратимо.`)) return;
+  const submit = form.querySelector('button[type="submit"]');
+  setBusy(submit, true);
+  try {
+    const response = await api(`/api/accounts/${encodeURIComponent(account.id)}`, {
+      method: 'DELETE',
+      body: { confirmLogin }
+    });
+    closeDrawer();
+    toast(`@${response.login} удалён`, 'ok');
+    loadAccounts({ silent: true });
+  } catch (error) {
+    manageError(error);
+    setBusy(submit, false);
+    if (state.locked) submit.disabled = true;
+  }
+}
+
 /* ---------- password helpers ---------- */
 
 function setReveal(button, reveal) {
@@ -1010,6 +1440,12 @@ function bindEvents() {
   });
 
   dom.drawerContent.addEventListener('click', async (event) => {
+    const action = event.target.closest('[data-action]');
+    if (action) {
+      await handleManageAction(action.dataset.action, action);
+      return;
+    }
+
     const copyButton = event.target.closest('[data-copy]');
     if (copyButton) {
       const ok = await copyText(copyButton.dataset.copy || '');
@@ -1041,7 +1477,17 @@ function bindEvents() {
     if (event.target && event.target.id === 'reset-form') {
       event.preventDefault();
       submitReset(event.target);
+      return;
     }
+    const manageForm = event.target.closest && event.target.closest('[data-manage-form]');
+    if (!manageForm) return;
+    event.preventDefault();
+    const kind = manageForm.dataset.manageForm;
+    if (kind === 'ban') submitBan(manageForm);
+    else if (kind === 'verification') submitVerification(manageForm, event.submitter);
+    else if (kind === 'profile') submitProfile(manageForm);
+    else if (kind === 'note') submitNote(manageForm);
+    else if (kind === 'delete') submitDelete(manageForm);
   });
 
   document.addEventListener('keydown', (event) => {

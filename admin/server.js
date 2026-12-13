@@ -173,7 +173,7 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, app: 'Nothing Admin Panel', version: '1.0.0' });
+  res.json({ ok: true, app: 'Nothing Admin Panel', version: '1.1.0' });
 });
 
 function findSource(id) {
@@ -547,6 +547,7 @@ function detailOf(user, store, social, online, bans) {
     moderation: {
       banned: Boolean(ban),
       banCreatedAt: ban ? Number(ban.createdAt) || 0 : 0,
+      banReason: ban ? String(ban.reason || '') : '',
       verified: Boolean(user.verified),
       moderationVerified: Boolean(user.moderationVerified),
       ownerVerified: Boolean(user.ownerVerified || user.verified || summary.role === 'owner'),
@@ -572,7 +573,8 @@ function sourceStats(accounts) {
     banned: accounts.filter((account) => account.banned).length,
     password: accounts.filter((account) => account.password.set).length,
     oauth: accounts.filter((account) => account.oauth).length,
-    verified: accounts.filter((account) => account.verified).length
+    verified: accounts.filter((account) => account.verified).length,
+    pending: accounts.filter((account) => account.verificationStatus === 'pending').length
   };
 }
 
@@ -595,6 +597,7 @@ function filterAccounts(accounts, query) {
   if (status === 'banned') result = result.filter((account) => account.banned);
   if (status === 'verified') result = result.filter((account) => account.verified);
   if (status === 'unverified') result = result.filter((account) => !account.verified);
+  if (status === 'pending') result = result.filter((account) => account.verificationStatus === 'pending');
   if (status === 'local') result = result.filter((account) => account.provider === 'local');
   if (status === 'oauth') result = result.filter((account) => account.oauth);
   if (status === 'password') result = result.filter((account) => account.password.set);
@@ -653,27 +656,92 @@ function toCsv(accounts) {
   return `\uFEFF${lines.join('\r\n')}\r\n`;
 }
 
+function moderationOf(social) {
+  if (!social.moderation || typeof social.moderation !== 'object') social.moderation = {};
+  const mod = social.moderation;
+  for (const key of ['bannedTracks', 'bannedArtists', 'bannedUsers', 'audit']) {
+    if (!Array.isArray(mod[key])) mod[key] = [];
+  }
+  return mod;
+}
+
+function pushAudit(social, owner, action, detail) {
+  const mod = moderationOf(social);
+  mod.revision = (Number(mod.revision) || 0) + 1;
+  mod.audit.unshift({
+    id: crypto.randomUUID(),
+    action,
+    detail: String(detail == null ? '' : detail).slice(0, 240),
+    actorId: owner.id,
+    actorLogin: owner.login,
+    createdAt: Date.now()
+  });
+  if (mod.audit.length > 100) mod.audit.length = 100;
+}
+
 function auditReset(source, owner, target, sessionsRevoked) {
   try {
     const data = readSource(source);
-    if (!data.social.moderation || typeof data.social.moderation !== 'object') {
-      data.social.moderation = { bannedTracks: [], bannedArtists: [], bannedUsers: [], audit: [] };
-    }
-    if (!Array.isArray(data.social.moderation.audit)) data.social.moderation.audit = [];
-    data.social.moderation.revision = (Number(data.social.moderation.revision) || 0) + 1;
-    data.social.moderation.audit.unshift({
-      id: crypto.randomUUID(),
-      action: 'admin:reset-password',
-      detail: `@${target.login} · сессий снято: ${sessionsRevoked}`,
-      actorId: owner.id,
-      actorLogin: owner.login,
-      createdAt: Date.now()
-    });
-    if (data.social.moderation.audit.length > 100) data.social.moderation.audit.length = 100;
+    pushAudit(data.social, owner, 'admin:reset-password', `@${target.login} · сессий снято: ${sessionsRevoked}`);
     writeEncrypted(path.join(source.dir, 'social.json'), data.social, data.key);
   } catch (err) {
     console.error('[admin] audit:', err.message);
   }
+}
+
+function saveChange(source, data, owner, action, detail) {
+  pushAudit(data.social, owner, action, detail);
+  writeEncrypted(path.join(source.dir, 'nothing.json'), data.store, data.key);
+  writeEncrypted(path.join(source.dir, 'social.json'), data.social, data.key);
+}
+
+function cleanAdminText(value, max) {
+  return String(value == null ? '' : value)
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+function revokeUserSessions(store, userId) {
+  let revoked = 0;
+  for (const [token, session] of Object.entries(store.sessions || {})) {
+    if (session && session.userId === userId) {
+      delete store.sessions[token];
+      revoked += 1;
+    }
+  }
+  return revoked;
+}
+
+function accountDetail(data, target) {
+  return detailOf(target, data.store, data.social, onlineData(data.store), bannedMap(data.store, data.social));
+}
+
+function loadWritable(req, res) {
+  const source = findSource(req.adminSession.sourceId);
+  if (!source) {
+    res.status(410).json({ error: 'Источник базы больше недоступен' });
+    return null;
+  }
+  let data;
+  try {
+    data = readSource(source);
+  } catch (err) {
+    res.status(500).json({ error: `Не удалось прочитать базу: ${err.message}` });
+    return null;
+  }
+  const owner = data.store.users.find((item) => item.id === req.adminSession.ownerId);
+  if (!owner || owner.role !== 'owner') {
+    res.status(403).json({ error: 'Владелец не найден' });
+    return null;
+  }
+  return { source, data, owner };
+}
+
+async function ensureUnlocked(res) {
+  if (!(await appRunning())) return true;
+  res.status(409).json({ error: 'Nothing запущена. Закройте приложение, чтобы управлять аккаунтами.' });
+  return false;
 }
 
 // session
@@ -813,6 +881,352 @@ app.post('/api/accounts/:id/password', requireAuth, requireCsrf, async (req, res
   }
   auditReset(source, owner, target, revoked);
   res.json({ ok: true, login: target.login, sessionsRevoked: revoked, changedAt: target.passChangedAt });
+});
+
+app.post('/api/accounts/:id/ban', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  if (target.role === 'owner') return res.status(400).json({ error: 'Владельца нельзя заблокировать' });
+  const mod = moderationOf(data.social);
+  if (target.banned || mod.bannedUsers.some((entry) => entry.userId === target.id)) {
+    return res.status(409).json({ error: 'Пользователь уже заблокирован' });
+  }
+  const reason = cleanAdminText(req.body && req.body.reason, 240);
+  const revoked = revokeUserSessions(data.store, target.id);
+  target.banned = true;
+  mod.bannedUsers.push({
+    id: crypto.randomUUID(),
+    userId: target.id,
+    login: target.login,
+    reason,
+    actorLogin: owner.login,
+    createdAt: Date.now()
+  });
+  try {
+    saveChange(source, data, owner, 'admin:ban-user', `@${target.login}${reason ? ` — ${reason}` : ''} · сессий снято: ${revoked}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, banned: true, sessionsRevoked: revoked, account: accountDetail(data, target) });
+});
+
+app.post('/api/accounts/:id/unban', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const mod = moderationOf(data.social);
+  const before = mod.bannedUsers.length;
+  mod.bannedUsers = mod.bannedUsers.filter((entry) => entry.userId !== target.id);
+  if (!target.banned && mod.bannedUsers.length === before) {
+    return res.status(409).json({ error: 'Пользователь не заблокирован' });
+  }
+  target.banned = false;
+  try {
+    saveChange(source, data, owner, 'admin:unban-user', `@${target.login}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, banned: false, account: accountDetail(data, target) });
+});
+
+app.post('/api/accounts/:id/verify', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const verified = req.body && req.body.verified !== undefined ? Boolean(req.body.verified) : true;
+  if (target.role === 'owner' && !verified) {
+    return res.status(400).json({ error: 'У владельца нельзя убрать верификацию' });
+  }
+  target.verified = verified;
+  target.ownerVerified = verified;
+  target.moderationVerified = verified;
+  if (!verified && target.role !== 'owner' && target.verificationStatus === 'approved') {
+    target.verificationStatus = 'none';
+    target.verificationRequestedAt = 0;
+    target.verificationNote = '';
+  }
+  target.verificationReviewedAt = Date.now();
+  try {
+    saveChange(source, data, owner, verified ? 'admin:verify-user' : 'admin:unverify-user', `@${target.login}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, verified, account: accountDetail(data, target) });
+});
+
+app.post('/api/accounts/:id/verification', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const decision = String((req.body && req.body.decision) || '');
+  if (!['approve', 'reject'].includes(decision)) {
+    return res.status(400).json({ error: 'Неизвестное решение' });
+  }
+  if (!target.verificationStatus || ['none', 'owner'].includes(target.verificationStatus)) {
+    return res.status(400).json({ error: 'Активной заявки у пользователя нет' });
+  }
+  const approve = decision === 'approve';
+  const note = cleanAdminText(req.body && req.body.note, 240);
+  target.moderationVerified = approve;
+  target.verificationStatus = approve ? 'approved' : 'rejected';
+  target.verificationReviewedAt = Date.now();
+  target.moderationNote = note;
+  if (approve) {
+    target.verificationNote = '';
+    target.verificationRequestedAt = 0;
+  }
+  try {
+    saveChange(
+      source,
+      data,
+      owner,
+      approve ? 'admin:approve-verification' : 'admin:reject-verification',
+      `@${target.login}${note ? ` — ${note}` : ''}`
+    );
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, decision, account: accountDetail(data, target) });
+});
+
+app.post('/api/accounts/:id/role', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const role = String((req.body && req.body.role) || '');
+  if (!['owner', 'user'].includes(role)) return res.status(400).json({ error: 'Неизвестная роль' });
+  if (target.role === role) return res.status(409).json({ error: 'У аккаунта уже эта роль' });
+  if (target.id === req.adminSession.ownerId) {
+    return res.status(400).json({ error: 'Нельзя менять роль текущего владельца панели' });
+  }
+  if (role === 'user') {
+    const owners = data.store.users.filter((item) => item.role === 'owner');
+    if (owners.length <= 1) return res.status(400).json({ error: 'Нельзя снять роль с последнего владельца' });
+    target.role = 'user';
+    target.ownerVerified = false;
+    target.verified = Boolean(target.moderationVerified);
+    if (target.verificationStatus === 'owner') {
+      target.verificationStatus = target.moderationVerified ? 'approved' : 'none';
+      target.verificationRequestedAt = 0;
+    }
+  } else {
+    if (target.banned) return res.status(400).json({ error: 'Сначала разблокируйте аккаунт' });
+    target.role = 'owner';
+    target.verified = true;
+    target.ownerVerified = true;
+    target.verificationStatus = 'owner';
+    target.verificationRequestedAt = 0;
+    target.verificationNote = '';
+  }
+  try {
+    saveChange(source, data, owner, role === 'owner' ? 'admin:promote-owner' : 'admin:demote-owner', `@${target.login}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, role, account: accountDetail(data, target) });
+});
+
+app.post('/api/accounts/:id/sessions/revoke', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const revoked = revokeUserSessions(data.store, target.id);
+  try {
+    saveChange(source, data, owner, 'admin:revoke-sessions', `@${target.login} · снято: ${revoked}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, sessionsRevoked: revoked, account: accountDetail(data, target) });
+});
+
+app.patch('/api/accounts/:id', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const patch = req.body && typeof req.body === 'object' ? req.body : {};
+  const has = (key) => Object.prototype.hasOwnProperty.call(patch, key);
+  const changed = [];
+
+  if (has('name')) {
+    const next = cleanAdminText(patch.name, 60);
+    target.name = next || target.login;
+    changed.push('name');
+  }
+  if (has('login')) {
+    const next = cleanAdminText(patch.login, 32).toLowerCase();
+    if (!/^[a-z0-9_.-]{3,32}$/.test(next)) {
+      return res.status(400).json({ error: 'Логин: 3–32 символа, латиница, цифры, _ . -' });
+    }
+    const clash = data.store.users.some((item) => item.id !== target.id && (
+      String(item.login || '').toLowerCase() === next || String(item.username || '').toLowerCase() === next
+    ));
+    if (clash) return res.status(409).json({ error: 'Этот логин уже занят' });
+    if (String(target.username || '').toLowerCase() === String(target.login || '').toLowerCase()) {
+      target.username = next;
+    }
+    for (const entry of moderationOf(data.social).bannedUsers) {
+      if (entry.userId === target.id) entry.login = next;
+    }
+    target.login = next;
+    changed.push('login');
+  }
+  if (has('username')) {
+    const next = cleanAdminText(patch.username, 24).toLowerCase();
+    if (next && !/^[a-z0-9_.-]{3,24}$/.test(next)) {
+      return res.status(400).json({ error: 'Юзернейм: 3–24 символа, латиница, цифры, _ . -' });
+    }
+    if (next && data.store.users.some((item) => item.id !== target.id && (
+      String(item.username || '').toLowerCase() === next || String(item.login || '').toLowerCase() === next
+    ))) {
+      return res.status(409).json({ error: 'Этот юзернейм уже занят' });
+    }
+    target.username = next || target.login;
+    changed.push('username');
+  }
+  if (has('email')) {
+    const next = cleanAdminText(patch.email, 200).toLowerCase();
+    if (next && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(next)) {
+      return res.status(400).json({ error: 'Некорректный e-mail' });
+    }
+    if (next && data.store.users.some((item) => item.id !== target.id && String(item.email || '').toLowerCase() === next)) {
+      return res.status(409).json({ error: 'Этот e-mail уже используется' });
+    }
+    target.email = next;
+    changed.push('email');
+  }
+  if (has('status')) {
+    target.status = cleanAdminText(patch.status, 160);
+    changed.push('status');
+  }
+  if (has('bio')) {
+    target.bio = cleanAdminText(patch.bio, 600);
+    changed.push('bio');
+  }
+  if (has('birthDate')) {
+    const next = cleanAdminText(patch.birthDate, 10);
+    if (next) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(next)) {
+        return res.status(400).json({ error: 'Дата рождения должна быть в формате ГГГГ-ММ-ДД' });
+      }
+      const date = new Date(`${next}T00:00:00Z`);
+      if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== next) {
+        return res.status(400).json({ error: 'Некорректная дата рождения' });
+      }
+    }
+    target.birthDate = next;
+    changed.push('birthDate');
+  }
+  if (has('gender')) {
+    const next = cleanAdminText(patch.gender, 10).toLowerCase();
+    if (next && !['male', 'female', 'other'].includes(next)) {
+      return res.status(400).json({ error: 'Неизвестный гендер' });
+    }
+    target.gender = next;
+    changed.push('gender');
+  }
+  if (has('avatar')) {
+    const next = cleanAdminText(patch.avatar, 600);
+    if (next && !/^https?:\/\//i.test(next)) {
+      return res.status(400).json({ error: 'Аватар должен быть ссылкой http(s)' });
+    }
+    target.avatar = next;
+    changed.push('avatar');
+  }
+
+  if (!changed.length) return res.status(400).json({ error: 'Нет полей для изменения' });
+  if (target.id === req.adminSession.ownerId) req.adminSession.login = target.login;
+  try {
+    saveChange(source, data, owner, 'admin:edit-account', `@${target.login} · поля: ${[...new Set(changed)].join(', ')}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, account: accountDetail(data, target) });
+});
+
+app.post('/api/accounts/:id/note', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  const note = cleanAdminText(req.body && req.body.note, 240);
+  target.moderationNote = note;
+  try {
+    saveChange(source, data, owner, 'admin:note', `@${target.login}${note ? ` — ${note}` : ' · заметка очищена'}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  res.json({ ok: true, note, account: accountDetail(data, target) });
+});
+
+app.delete('/api/accounts/:id', requireAuth, requireCsrf, async (req, res) => {
+  if (!(await ensureUnlocked(res))) return;
+  const ctx = loadWritable(req, res);
+  if (!ctx) return;
+  const { source, data, owner } = ctx;
+  const target = data.store.users.find((item) => item.id === req.params.id);
+  if (!target) return res.status(404).json({ error: 'Аккаунт не найден' });
+  if (target.role === 'owner') return res.status(400).json({ error: 'Аккаунт владельца нельзя удалить' });
+  const confirmLogin = String((req.body && req.body.confirmLogin) || '').trim().toLowerCase();
+  if (confirmLogin !== String(target.login || '').toLowerCase()) {
+    return res.status(400).json({ error: 'Подтвердите удаление: введите логин аккаунта' });
+  }
+  const deletedLogin = target.login;
+  const userData = (data.store.userData && data.store.userData[target.id]) || {};
+  const uploads = Array.isArray(userData.uploads) ? userData.uploads.slice() : [];
+
+  const social = data.social;
+  social.messages = (social.messages || []).filter((item) => item && item.from !== target.id && item.to !== target.id);
+  social.friendRequests = (social.friendRequests || []).filter((item) => item && item.from !== target.id && item.to !== target.id);
+  social.friendships = (social.friendships || []).filter((item) => item && item.a !== target.id && item.b !== target.id);
+  social.sharedTracks = (social.sharedTracks || []).filter((item) => {
+    if (!item || item.ownerId === target.id) return false;
+    if (Array.isArray(item.likedBy)) item.likedBy = item.likedBy.filter((id) => id !== target.id);
+    if (Array.isArray(item.comments)) item.comments = item.comments.filter((comment) => comment && comment.userId !== target.id);
+    return true;
+  });
+  const mod = moderationOf(social);
+  mod.bannedUsers = mod.bannedUsers.filter((entry) => entry.userId !== target.id);
+  if (mod.featuredSharedId && !social.sharedTracks.some((item) => item.id === mod.featuredSharedId)) {
+    mod.featuredSharedId = '';
+  }
+  revokeUserSessions(data.store, target.id);
+  data.store.users = data.store.users.filter((item) => item.id !== target.id);
+  if (data.store.userData) delete data.store.userData[target.id];
+
+  try {
+    saveChange(source, data, owner, 'admin:delete-user', `@${deletedLogin}`);
+  } catch (err) {
+    return res.status(500).json({ error: `Не удалось сохранить базу: ${err.message}` });
+  }
+  for (const upload of uploads) {
+    if (!upload || !upload.audio || !String(upload.audio).startsWith('/uploads/')) continue;
+    fs.promises.unlink(path.join(source.dir, 'uploads', path.basename(upload.audio))).catch(() => {});
+  }
+  res.json({ ok: true, login: deletedLogin });
 });
 
 app.get('/api/export', requireAuth, async (req, res) => {
